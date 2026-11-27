@@ -189,6 +189,7 @@ export async function insertIsoContextIssue(input: {
   title: string;
   description?: string | null;
   relevance?: string | null;
+  createdById?: string | null;
 }): Promise<IsoContextIssueRow> {
   const row = {
     id: createId(),
@@ -197,6 +198,8 @@ export async function insertIsoContextIssue(input: {
     title: input.title,
     description: input.description ?? null,
     relevance: input.relevance ?? null,
+    createdById: input.createdById ?? null,
+    updatedById: input.createdById ?? null,
     createdAt: nowIso(),
     updatedAt: nowIso(),
   };
@@ -327,6 +330,8 @@ export async function insertIsoLegalRequirement(input: {
   reference?: string | null;
   appliesBecause?: string | null;
   ownerId?: string | null;
+  createdById?: string | null;
+  standards?: string | null;
 }): Promise<IsoLegalRequirementRow> {
   const row = {
     id: createId(),
@@ -336,6 +341,9 @@ export async function insertIsoLegalRequirement(input: {
     reference: input.reference ?? null,
     appliesBecause: input.appliesBecause ?? null,
     ownerId: input.ownerId ?? null,
+    standards: input.standards ?? null,
+    createdById: input.createdById ?? null,
+    updatedById: input.createdById ?? null,
     lastEvaluationResult: "NOT_EVALUATED",
     createdAt: nowIso(),
     updatedAt: nowIso(),
@@ -593,8 +601,12 @@ export async function loadIsoEvidenceSnapshot(
     processRes,
     feedbackRes,
     clauseDocRes,
+    riskRowsRes,
+    aspectRes,
+    assetRes,
+    assetInspectionRes,
   ] = await Promise.all([
-    db.from("IsoContextIssue").select("id, kind").eq("tenantId", tenantId),
+    db.from("IsoContextIssue").select("id, kind, relevance").eq("tenantId", tenantId),
     db.from("IsoInterestedParty").select("id").eq("tenantId", tenantId),
     db.from("IsoScope").select("id, qualityScope, approvedAt, excludeDesign, excludeDesignJustification").eq("tenantId", tenantId).maybeSingle(),
     db.from("IsoLegalRequirement").select("id, lastEvaluationResult").eq("tenantId", tenantId),
@@ -620,9 +632,13 @@ export async function loadIsoEvidenceSnapshot(
     db.from("IsoProcess").select("id").eq("tenantId", tenantId),
     db.from("CustomerFeedback").select("id").eq("tenantId", tenantId),
     db.from("IsoClauseDocument").select("clauseKey, documentId").eq("tenantId", tenantId),
+    db.from("Risk").select("id, ownerId, groupsAtRisk, existingControls, title").eq("tenantId", tenantId),
+    db.from("EnvironmentalAspect").select("id, ownerId, controlMeasures, significanceScore, lifecycleStage").eq("tenantId", tenantId),
+    db.from("Asset").select("id").eq("tenantId", tenantId),
+    db.from("AssetInspection").select("id").eq("tenantId", tenantId),
   ]);
 
-  const contextRows = (contextRes.data ?? []) as Array<{ kind?: string }>;
+  const contextRows = (contextRes.data ?? []) as Array<{ kind?: string; relevance?: string | null }>;
   const legalRows = (legalRes.data ?? []) as Array<{ lastEvaluationResult?: string | null }>;
   const trainingRows = (trainingRes.data ?? []) as Array<{ expiresAt?: string | null }>;
   const now = Date.now();
@@ -644,6 +660,7 @@ export async function loadIsoEvidenceSnapshot(
   let auditWithIsoClauses = false;
   let auditCovers45001 = false;
   let auditCovers9001 = false;
+  let auditCovers14001 = false;
   const handbook = handbookRes.data as { id?: string; currentVersionId?: string | null } | null;
   let signatureCount = 0;
   if (completedIds.length > 0 || handbook?.id) {
@@ -667,7 +684,8 @@ export async function loadIsoEvidenceSnapshot(
       const findingRows = (extraRows[0]?.data ?? []) as Array<{ clause?: string }>;
       auditCovers45001 = findingRows.some((row) => String(row.clause ?? "").includes("45001"));
       auditCovers9001 = findingRows.some((row) => String(row.clause ?? "").includes("9001"));
-      auditWithIsoClauses = auditCovers45001 || auditCovers9001;
+      auditCovers14001 = findingRows.some((row) => String(row.clause ?? "").includes("14001"));
+      auditWithIsoClauses = auditCovers45001 || auditCovers9001 || auditCovers14001;
     }
     const sigIndex = completedIds.length > 0 ? 1 : 0;
     if (handbook?.id) {
@@ -719,6 +737,13 @@ export async function loadIsoEvidenceSnapshot(
   return {
     ...EMPTY_ISO_SNAPSHOT,
     contextCount: contextRows.filter((row) => row.kind !== "OPPORTUNITY").length,
+    contextWithRelevanceCount: contextRows.filter(
+      (row) => row.kind !== "OPPORTUNITY" && String(row.relevance ?? "").trim().length >= 8,
+    ).length,
+    riskCompleteCount: ((riskRowsRes.error ? [] : riskRowsRes.data) ?? []).filter((row) => {
+      const risk = row as { ownerId?: string | null; groupsAtRisk?: string | null; existingControls?: string | null; title?: string | null };
+      return Boolean(risk.ownerId) && String(risk.groupsAtRisk ?? "").trim().length > 0 && String(risk.existingControls ?? "").trim().length > 0 && String(risk.title ?? "").trim().length > 0;
+    }).length,
     opportunityCount: contextRows.filter((row) => row.kind === "OPPORTUNITY").length,
     interestedPartyCount: countRows(partiesRes.data),
     hasScope: Boolean(scope),
@@ -742,6 +767,18 @@ export async function loadIsoEvidenceSnapshot(
     inspectionCount: countRows(inspectionsRes.data),
     hasRams: tenantHasModule(enabledModules, "sja"),
     hasCoshh: tenantHasModule(enabledModules, "chemicals"),
+    environmentModuleOn: tenantHasModule(enabledModules, "environment"),
+    environmentalAspectCount: aspectRes.error ? 0 : countRows(aspectRes.data),
+    environmentalAspectCompleteCount: ((aspectRes.error ? [] : aspectRes.data) ?? []).filter((row) => {
+      const aspect = row as { ownerId?: string | null; controlMeasures?: string | null; significanceScore?: number | null };
+      return Boolean(aspect.ownerId) && String(aspect.controlMeasures ?? "").trim().length > 0 && Number(aspect.significanceScore) > 0;
+    }).length,
+    lifecycleRecordedCount: ((aspectRes.error ? [] : aspectRes.data) ?? []).filter((row) => {
+      const stage = String((row as { lifecycleStage?: string | null }).lifecycleStage ?? "");
+      return stage === "UPSTREAM" || stage === "OWN_OPERATION" || stage === "DOWNSTREAM" || stage === "ALL";
+    }).length,
+    assetCount: assetRes.error ? 0 : countRows(assetRes.data),
+    assetInspectionCount: assetInspectionRes.error ? 0 : countRows(assetInspectionRes.data),
     changeCount: countRows(changeRes.data),
     contractorCount: countRows(contractorsRes.data),
     fireDrillInYear,
@@ -750,6 +787,7 @@ export async function loadIsoEvidenceSnapshot(
     auditWithIsoClauses,
     auditCovers45001,
     auditCovers9001,
+    auditCovers14001,
     completedReviewCount: reviewRows.filter((row) => row.status === "COMPLETED" || row.status === "APPROVED").length,
     incidentCount: countRows(incidentsRes.data),
     nearMissCount: ((incidentsRes.data ?? []) as Array<{ type?: string }>).filter(
@@ -1293,7 +1331,7 @@ export async function createMeasuresFromReviewPlan(
     await insertMeasure({
       tenantId,
       title: item.title,
-      description: "From management review (ISO 45001 / 9001 9.3)",
+      description: "From management review (ISO 45001 / 9001 / 14001 clause 9.3)",
       dueAt: item.dueDate ? new Date(item.dueDate) : dueDefault,
       responsibleId: item.ownerId,
       status: "PENDING",

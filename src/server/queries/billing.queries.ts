@@ -266,8 +266,9 @@ export async function upsertSubscriptionTotal(
   tenantId: string,
   enabledKeys: Iterable<string>,
   interval: BillingInterval = "month",
+  agreedPriceGbp?: number | null,
 ): Promise<number> {
-  const price = billedTotalGbp(enabledKeys, interval);
+  const price = agreedPriceGbp != null ? agreedPriceGbp : billedTotalGbp(enabledKeys, interval);
   const now = nowIso();
   const periodEnd = new Date();
   if (interval === "year") {

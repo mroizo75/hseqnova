@@ -221,6 +221,7 @@ export async function analyseIncident(
     type: string;
     injuryDetails?: string;
     location?: string;
+    linkedSummary?: string;
   },
 ): Promise<IncidentAnalysis> {
   const prompt = `Analyse this workplace incident and provide a structured investigation summary.
@@ -230,6 +231,7 @@ Description: ${input.description}
 Type: ${input.type}
 ${input.injuryDetails ? `Injury details: ${input.injuryDetails}` : ""}
 ${input.location ? `Location: ${input.location}` : ""}
+${input.linkedSummary ? `Linked records and photos already in the file:\n${input.linkedSummary}` : ""}
 
 Respond ONLY with valid JSON:
 {

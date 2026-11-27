@@ -34,6 +34,9 @@ import { RiddorReportButton } from "@/features/incidents/components/riddor-repor
 import { ShareRecordButton } from "@/features/sharing/components/share-record-button";
 import { AiIncidentAnalysis } from "@/features/incidents/components/ai-incident-analysis";
 import { hasAiAddon } from "@/lib/ai-gate";
+import { loadRecordContext } from "@/server/actions/record-link.actions";
+import { LinkedRecordsPanel } from "@/features/records/components/linked-records-panel";
+import { IncidentAiDraft } from "@/features/incidents/components/incident-ai-draft";
 
 export default async function IncidentDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const t = await getTranslations("dashboardIncidentDetailPage");
@@ -105,6 +108,7 @@ export default async function IncidentDetailPage({ params }: { params: Promise<{
     });
   };
 
+  const recordContext = await loadRecordContext("incident", incident.id);
   const canClose = canCloseUkIncident(incident);
   const handlingChecks = getUkIncidentHandlingChecks(incident);
   const handlingComplete = handlingChecks.every((check) => check.done);
@@ -160,6 +164,22 @@ export default async function IncidentDetailPage({ params }: { params: Promise<{
           </div>
         </div>
       </div>
+
+      <LinkedRecordsPanel
+        recordType="incident"
+        recordId={incident.id}
+        links={recordContext.links}
+        attachments={recordContext.attachments}
+      />
+      {aiEnabled ? (
+        <IncidentAiDraft
+          incidentId={incident.id}
+          title={incident.title}
+          description={incident.description}
+          type={incident.type}
+          location={incident.location}
+        />
+      ) : null}
 
       {(incident.riddorReportable || incident.isFatal) && (
         <Alert className={incident.isFatal ? "border-red-300 bg-red-50" : "border-orange-200 bg-orange-50"}>

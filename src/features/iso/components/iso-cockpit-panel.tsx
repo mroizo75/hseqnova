@@ -4,6 +4,7 @@ import { getEnabledModuleKeys } from "@/lib/require-tenant-module";
 import { tenantHasIsoPack } from "@/lib/tenant-modules";
 import { loadIsoReadiness } from "@/server/queries/iso.queries";
 import { buildIsoJourney } from "@/features/iso/lib/evidence";
+import { isoStandardName } from "@/features/iso/lib/clauses";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { IsoPackBanner } from "@/features/iso/components/iso-evidence-note";
@@ -43,7 +44,7 @@ export async function IsoCockpitPanel() {
             {next ? (
               <>
                 <p className="font-medium">
-                  {next.clause.standard === "ISO_45001" ? "ISO 45001" : "ISO 9001"} {next.clause.clause}{" "}
+                  {isoStandardName(next.clause.standard)} {next.clause.clause}{" "}
                   — {next.clause.title}
                 </p>
                 <p className="text-sm text-muted-foreground">{next.clause.doThis}</p>

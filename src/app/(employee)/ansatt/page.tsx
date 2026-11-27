@@ -170,6 +170,19 @@ export default async function AnsattDashboard() {
           </Card>
         </Link>
 
+        <Link href="/ansatt/checks">
+          <Card className="hover:shadow-md transition-shadow cursor-pointer border-l-4 border-l-slate-500">
+            <CardContent className="p-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs text-muted-foreground">Daily checks</p>
+                  <p className="text-sm font-medium">Vehicles, FLT, machinery</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </Link>
+
         <Link href="/ansatt/opplaering">
           <Card
             className={`hover:shadow-md transition-shadow cursor-pointer border-l-4 ${

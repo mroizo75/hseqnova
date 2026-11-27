@@ -54,7 +54,7 @@ export async function createIsoContextIssue(input: Record<string, unknown>) {
   try {
     const { tenantId, userId } = await requireIso();
     const validated = contextSchema.parse(input);
-    const row = await insertIsoContextIssue({ tenantId, ...validated });
+    const row = await insertIsoContextIssue({ tenantId, createdById: userId, ...validated });
     await AuditLog.log(tenantId, userId, "ISO_CONTEXT_CREATED", "IsoContextIssue", row.id, {
       title: row.title,
     });
@@ -160,7 +160,7 @@ export async function createIsoLegalRequirement(input: Record<string, unknown>) 
   try {
     const { tenantId, userId } = await requireIso();
     const validated = legalSchema.parse(input);
-    const row = await insertIsoLegalRequirement({ tenantId, ...validated });
+    const row = await insertIsoLegalRequirement({ tenantId, createdById: userId, ...validated });
     await AuditLog.log(tenantId, userId, "ISO_LEGAL_CREATED", "IsoLegalRequirement", row.id, {
       title: row.title,
     });

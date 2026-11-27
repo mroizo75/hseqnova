@@ -11,6 +11,7 @@ import { DocumentForm } from "@/features/documents/components/document-form";
 import { linkIsoDocument, unlinkIsoDocument, saveIsoClauseAssessment } from "@/server/actions/iso.actions";
 import { approveDocument } from "@/server/actions/document.actions";
 import { clauseDossierHref } from "@/features/iso/lib/documented-information";
+import { isoStandardName } from "@/features/iso/lib/clauses";
 import { effectiveAssessedLevel, type IsoAssessedLevel } from "@/features/iso/lib/readiness";
 import type { IsoMatrixRow, IsoTenantMember, IsoDocumentOption } from "@/server/queries/iso.queries";
 
@@ -76,7 +77,7 @@ export function IsoClauseDossier({
       <Card>
         <CardHeader>
           <p className="text-sm text-muted-foreground">
-            {row.clause.standard === "ISO_45001" ? "ISO 45001:2018" : "ISO 9001:2015"} clause {row.clause.clause}
+            {isoStandardName(row.clause.standard)} clause {row.clause.clause}
           </p>
           <CardTitle>{row.clause.title}</CardTitle>
         </CardHeader>

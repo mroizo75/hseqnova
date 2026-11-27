@@ -99,6 +99,7 @@ interface SendInvoiceFormProps {
   hasStripeCustomer?: boolean;
   customer?: CustomerDraft;
   tenants?: InvoiceTenantOption[];
+  initialLines?: Array<{ description: string; quantity: number; unitAmount: number }>;
 }
 
 export function SendInvoiceForm({
@@ -107,6 +108,7 @@ export function SendInvoiceForm({
   hasStripeCustomer = false,
   customer,
   tenants,
+  initialLines,
 }: SendInvoiceFormProps) {
   const router = useRouter();
   const { toast } = useToast();
@@ -114,7 +116,16 @@ export function SendInvoiceForm({
   const [billTo, setBillTo] = useState<CustomerDraft>(customer ?? customerDraft());
   const [dueDate, setDueDate] = useState(defaultDueDate);
   const [note, setNote] = useState("");
-  const [lines, setLines] = useState<DraftLine[]>([blankLine()]);
+  const [lines, setLines] = useState<DraftLine[]>(
+    initialLines && initialLines.length > 0
+      ? initialLines.map((line) => ({
+          key: crypto.randomUUID(),
+          description: line.description,
+          quantity: String(line.quantity),
+          unitAmount: String(line.unitAmount),
+        }))
+      : [blankLine()],
+  );
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState<SentInvoice | null>(null);
 

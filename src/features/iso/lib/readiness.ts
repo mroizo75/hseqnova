@@ -1,4 +1,4 @@
-import { ISO_PHASES, type IsoPhaseId } from "@/features/iso/lib/clauses";
+import { ISO_PHASES, isoStandardShort, type IsoPhaseId } from "@/features/iso/lib/clauses";
 import type { IsoClauseStatus, IsoCoverageLevel, IsoEvidenceSnapshot } from "@/features/iso/lib/evidence";
 import { missingControlledDocumentClauses } from "@/features/iso/lib/documented-information";
 
@@ -153,7 +153,7 @@ export function buildIsoReadiness(input: IsoReadinessInput): IsoReadiness {
         missingControlledDocumentClauses(input.snapshot.approvedClauseKeys).length === 0
           ? "Each clause that needs a procedure has an approved document linked"
           : `Attach an approved document on: ${missingControlledDocumentClauses(input.snapshot.approvedClauseKeys)
-              .map((clause) => `${clause.standard === "ISO_45001" ? "45001" : "9001"} ${clause.clause}`)
+              .map((clause) => `${isoStandardShort(clause.standard)} ${clause.clause}`)
               .join(", ")}`,
     },
     {

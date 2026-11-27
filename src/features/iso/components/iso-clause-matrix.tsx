@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { generateIsoGapTasks, saveIsoClauseAssessment } from "@/server/actions/iso.actions";
 import type { IsoMatrixRow, IsoTenantMember } from "@/server/queries/iso.queries";
 import { effectiveAssessedLevel, type IsoAssessedLevel } from "@/features/iso/lib/readiness";
+import { isoStandardShort } from "@/features/iso/lib/clauses";
 
 const AUTO_LABEL = {
   covered: "Covered",
@@ -96,7 +97,7 @@ export function IsoClauseMatrix({
               return (
                 <tr key={row.requirement.id} className="border-b last:border-0 align-top">
                   <td className="px-3 py-2 whitespace-nowrap">
-                    {row.clause.standard === "ISO_45001" ? "45001" : "9001"}
+                    {isoStandardShort(row.clause.standard)}
                   </td>
                   <td className="px-3 py-2">{row.clause.clause}</td>
                   <td className="px-3 py-2">

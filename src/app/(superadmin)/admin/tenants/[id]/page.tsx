@@ -21,6 +21,8 @@ import { GdprExportButton } from "@/features/admin/components/gdpr-export-button
 import { HandbookTemplateImport } from "@/features/admin/components/handbook-template-import";
 import { TenantAddonGrantCard } from "@/features/admin/components/tenant-addon-grant-card";
 import { SendInvoiceForm } from "@/features/admin/components/send-invoice-form";
+import { CommercialAgreementCard } from "@/features/admin/components/commercial-agreement-card";
+import { agreementLinesForTenant, loadCommercialAgreement } from "@/server/queries/commercial-agreement.queries";
 import { defaultInvoiceDueDate } from "@/lib/invoice-lines";
 import { assessTenantBilling, loadTenantPackEntitlements } from "@/server/queries/billing.queries";
 import { isDemoRegistration } from "@/lib/demo-access";
@@ -63,6 +65,8 @@ async function TenantDetails({ id }: { id: string }) {
   const lastManagementReview = tenant.managementReviews?.[0];
   const packEntitlements = await loadTenantPackEntitlements(tenant.id);
   const isDemo = isDemoRegistration(tenant.registrationType as string | null);
+  const agreement = isSuperAdmin ? await loadCommercialAgreement(tenant.id) : null;
+  const invoiceLines = isSuperAdmin ? await agreementLinesForTenant(tenant.id) : [];
   const billing = await assessTenantBilling({
     status: tenant.status as string | null,
     registrationType: tenant.registrationType as string | null,
@@ -290,6 +294,8 @@ async function TenantDetails({ id }: { id: string }) {
             </Card>
           )}
 
+          {isSuperAdmin ? <CommercialAgreementCard tenantId={tenant.id} agreement={agreement} /> : null}
+
           <TenantAddonGrantCard
             tenantId={tenant.id}
             hasStripeSubscription={Boolean(tenant.stripeSubscriptionId && tenant.stripeCustomerId)}
@@ -317,6 +323,7 @@ async function TenantDetails({ id }: { id: string }) {
                     purchaseOrderNumber: (tenant.purchaseOrderNumber as string | null) || "",
                   }}
                   defaultDueDate={defaultInvoiceDueDate()}
+                  initialLines={invoiceLines}
                 />
               </CardContent>
             </Card>

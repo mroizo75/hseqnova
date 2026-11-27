@@ -2,6 +2,7 @@ import { ALL_ISO_CLAUSES, type IsoClause, type IsoStandard } from "@/features/is
 
 export const ISO_45001_2018_VERSION_ID = "iso-45001-2018";
 export const ISO_9001_2015_VERSION_ID = "iso-9001-2015";
+export const ISO_14001_2015_VERSION_ID = "iso-14001-2015";
 
 export type IsoRequirementSeedRow = {
   id: string;
@@ -22,7 +23,9 @@ export function requirementIdForClause(clauseKey: string): string {
 }
 
 export function versionIdForStandard(standard: IsoStandard): string {
-  return standard === "ISO_45001" ? ISO_45001_2018_VERSION_ID : ISO_9001_2015_VERSION_ID;
+  if (standard === "ISO_45001") return ISO_45001_2018_VERSION_ID;
+  if (standard === "ISO_14001") return ISO_14001_2015_VERSION_ID;
+  return ISO_9001_2015_VERSION_ID;
 }
 
 export function isoRequirementSeedRows(): IsoRequirementSeedRow[] {
@@ -57,7 +60,11 @@ export function clauseFromRequirement(row: {
   if (fromLibrary) return fromLibrary;
   return {
     id: row.clauseKey,
-    standard: row.versionId.includes("9001") ? "ISO_9001" : "ISO_45001",
+    standard: row.versionId.includes("14001")
+      ? "ISO_14001"
+      : row.versionId.includes("9001")
+        ? "ISO_9001"
+        : "ISO_45001",
     clause: row.clause,
     title: row.title,
     shall: row.shallParaphrase,
@@ -72,4 +79,5 @@ export function clauseFromRequirement(row: {
 export const PUBLISHED_ISO_VERSIONS = [
   { id: ISO_45001_2018_VERSION_ID, standard: "ISO_45001" as const, edition: "2018", status: "PUBLISHED" },
   { id: ISO_9001_2015_VERSION_ID, standard: "ISO_9001" as const, edition: "2015", status: "PUBLISHED" },
+  { id: ISO_14001_2015_VERSION_ID, standard: "ISO_14001" as const, edition: "2015", status: "PUBLISHED" },
 ] as const;

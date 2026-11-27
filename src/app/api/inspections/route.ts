@@ -6,6 +6,8 @@ import {
   loadInspectionsForList,
 } from "@/server/queries/inspections.queries";
 import { validateInspectionRecord, defaultLegalBasisForType } from "@/lib/inspection-uk";
+import { usersInDepartment } from "@/lib/knowledge-check";
+import { getAdminDb } from "@/lib/supabase/admin";
 
 export async function GET() {
   try {
@@ -33,6 +35,23 @@ export async function POST(request: NextRequest) {
       return createErrorResponse(ErrorCodes.VALIDATION_ERROR, recordCheck.message, 400);
     }
 
+    let participants = data.participants;
+    const departmentName = typeof data.departmentName === "string" ? data.departmentName.trim() : "";
+    if (departmentName && !participants) {
+      const db = getAdminDb();
+      const { data: memberships } = await db
+        .from("UserTenant")
+        .select("userId, department")
+        .eq("tenantId", tenantContext.tenantId);
+      participants = usersInDepartment(
+        (memberships ?? []).map((row) => ({
+          id: String(row.userId),
+          department: row.department ? String(row.department) : null,
+        })),
+        departmentName,
+      );
+    }
+
     const inspection = await createInspectionRecord({
       tenantId: tenantContext.tenantId,
       userId: tenantContext.userId,
@@ -47,6 +66,8 @@ export async function POST(request: NextRequest) {
       formTemplateId: data.formTemplateId,
       riskCategory: data.riskCategory,
       area: data.area,
+      siteId: data.siteId,
+      departmentName,
       durationMinutes: data.durationMinutes ?? null,
       followUpById: data.followUpById,
       nextInspection: data.nextInspection,

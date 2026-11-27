@@ -10,6 +10,14 @@ export type IsoCoverageLevel = "covered" | "partial" | "missing";
 
 export type IsoEvidenceSnapshot = {
   contextCount: number;
+  contextWithRelevanceCount: number;
+  riskCompleteCount: number;
+  environmentalAspectCount: number;
+  environmentalAspectCompleteCount: number;
+  lifecycleRecordedCount: number;
+  assetCount: number;
+  assetInspectionCount: number;
+  environmentModuleOn: boolean;
   interestedPartyCount: number;
   hasScope: boolean;
   scopeApproved: boolean;
@@ -39,6 +47,7 @@ export type IsoEvidenceSnapshot = {
   auditWithIsoClauses: boolean;
   auditCovers45001: boolean;
   auditCovers9001: boolean;
+  auditCovers14001: boolean;
   completedReviewCount: number;
   incidentCount: number;
   nearMissCount: number;
@@ -92,12 +101,12 @@ export function evaluateEvidenceKey(
   switch (key) {
     case "context":
       return {
-        level: levelFor(snap.contextCount >= 2, snap.contextCount > 0),
+        level: levelFor(snap.contextWithRelevanceCount >= 2, snap.contextCount > 0),
         detail:
-          snap.contextCount >= 2
-            ? `${snap.contextCount} context issues recorded`
-            : snap.contextCount === 1
-              ? "Add at least one more internal or external issue"
+          snap.contextWithRelevanceCount >= 2
+            ? `${snap.contextWithRelevanceCount} context issues with relevance recorded`
+            : snap.contextCount > 0
+              ? "Write why each context issue matters"
               : "No context issues recorded",
       };
     case "interestedParties":
@@ -147,11 +156,13 @@ export function evaluateEvidenceKey(
       };
     case "risks":
       return {
-        level: levelFor(snap.riskAssessmentCount > 0, false),
+        level: levelFor(snap.riskCompleteCount > 0, snap.riskAssessmentCount > 0),
         detail:
-          snap.riskAssessmentCount > 0
-            ? `${snap.riskAssessmentCount} risk assessments`
-            : "Record the first risk assessment",
+          snap.riskCompleteCount > 0
+            ? `${snap.riskCompleteCount} risks with groups, controls and an owner`
+            : snap.riskAssessmentCount > 0
+              ? "Add who might be harmed, the existing controls and an owner"
+              : "Record the first risk assessment",
       };
     case "opportunities":
       return {
@@ -298,15 +309,99 @@ export function evaluateEvidenceKey(
             ? "Design records are controlled against 8.3"
             : "Exclude 8.3 in the approved scope with justification, or attach design records",
       };
-    case "internalAudit":
+    case "internalAudit": {
+      const standardsCovered =
+        snap.auditCovers45001 && snap.auditCovers9001 && (!snap.environmentModuleOn || snap.auditCovers14001);
       return {
-        level: levelFor(snap.auditCovers45001 && snap.auditCovers9001, snap.auditWithIsoClauses || snap.completedAuditCount > 0),
+        level: levelFor(standardsCovered, snap.auditWithIsoClauses || snap.completedAuditCount > 0),
+        detail: standardsCovered
+          ? "Internal audits cover the standards that are switched on"
+          : snap.completedAuditCount === 0
+            ? "No completed internal audit"
+            : snap.environmentModuleOn && !snap.auditCovers14001
+              ? "Sample ISO 14001 clauses as well as ISO 45001 and ISO 9001"
+              : "Complete internal audit findings against ISO 45001 and ISO 9001 clauses",
+      };
+    }
+    case "hazardIdentification":
+      return {
+        level: levelFor(snap.riskCompleteCount > 0, snap.riskAssessmentCount > 0),
         detail:
-          snap.auditCovers45001 && snap.auditCovers9001
-            ? "Internal audits cover ISO 45001 and ISO 9001 clauses"
-            : snap.completedAuditCount === 0
-              ? "No completed internal audit"
-              : "Complete internal audit findings against both ISO 45001 and ISO 9001 clauses",
+          snap.riskCompleteCount > 0
+            ? "Hazards name who might be harmed"
+            : "Identify the hazard and who might be harmed",
+      };
+    case "planningAction":
+      return {
+        level: levelFor(snap.actionsWithEffectiveness > 0, snap.openActionCount > 0 || snap.riskWithControlsCount > 0),
+        detail:
+          snap.actionsWithEffectiveness > 0
+            ? "Planned actions have an effectiveness review"
+            : "Raise an action and record whether it worked",
+      };
+    case "resources":
+      return {
+        level: levelFor(snap.orgNodeCount >= 2 && snap.trainingRecordCount > 0 && snap.expiredTrainingCount === 0, snap.orgNodeCount > 0),
+        detail:
+          snap.orgNodeCount >= 2 && snap.expiredTrainingCount === 0 && snap.trainingRecordCount > 0
+            ? "Roles and current competence are recorded"
+            : "Name the roles and keep training in date",
+      };
+    case "monitoringEquipment":
+      return {
+        level: levelFor(snap.assetCount > 0 && snap.assetInspectionCount > 0, snap.assetCount > 0),
+        detail:
+          snap.assetInspectionCount > 0
+            ? "Equipment and inspections are on the register"
+            : "Register the equipment and record an inspection",
+      };
+    case "productionControl":
+      return {
+        level: levelFor(snap.inspectionCount > 0 || snap.hasRams, false),
+        detail:
+          snap.inspectionCount > 0 || snap.hasRams
+            ? "Work is controlled by inspections or RAMS"
+            : "Record an inspection or a RAMS for the work",
+      };
+    case "analysis":
+      return {
+        level: levelFor(
+          (snap.inspectionCount > 0 || snap.objectiveCount > 0) && snap.customerFeedbackCount > 0,
+          snap.inspectionCount > 0 || snap.objectiveCount > 0,
+        ),
+        detail:
+          snap.customerFeedbackCount > 0
+            ? "Performance data and customer feedback are both recorded"
+            : "Add customer feedback alongside the monitoring you already do",
+      };
+    case "environmentalAspects":
+      return {
+        level: levelFor(snap.environmentalAspectCompleteCount > 0, snap.environmentalAspectCount > 0),
+        detail:
+          snap.environmentalAspectCompleteCount > 0
+            ? `${snap.environmentalAspectCompleteCount} significant aspects with a control and an owner`
+            : snap.environmentalAspectCount > 0
+              ? "Add a control and an owner on each significant aspect"
+              : "Record the first environmental aspect",
+      };
+    case "lifecycle":
+      return {
+        level: levelFor(snap.lifecycleRecordedCount > 0 && snap.environmentalAspectCompleteCount > 0, snap.environmentalAspectCount > 0),
+        detail:
+          snap.lifecycleRecordedCount > 0
+            ? "Life-cycle stage is recorded on an aspect"
+            : "Record upstream, own operation or downstream on the aspect",
+      };
+    case "environmentalEmergency":
+      return {
+        level: levelFor(
+          (snap.fireAssessment || snap.fireDrillInYear) && snap.environmentalAspectCount > 0,
+          snap.fireAssessment || snap.fireDrillInYear || snap.environmentalAspectCount > 0,
+        ),
+        detail:
+          (snap.fireAssessment || snap.fireDrillInYear) && snap.environmentalAspectCount > 0
+            ? "Emergency arrangements sit alongside the environmental aspects"
+            : "Record an emergency drill or fire risk assessment and an environmental aspect",
       };
     case "managementReview":
       return {
@@ -403,6 +498,14 @@ export function buildIsoJourney(statuses: IsoClauseStatus[]): IsoJourney {
 
 export const EMPTY_ISO_SNAPSHOT: IsoEvidenceSnapshot = {
   contextCount: 0,
+  contextWithRelevanceCount: 0,
+  riskCompleteCount: 0,
+  environmentalAspectCount: 0,
+  environmentalAspectCompleteCount: 0,
+  lifecycleRecordedCount: 0,
+  assetCount: 0,
+  assetInspectionCount: 0,
+  environmentModuleOn: false,
   interestedPartyCount: 0,
   hasScope: false,
   scopeApproved: false,
@@ -432,6 +535,7 @@ export const EMPTY_ISO_SNAPSHOT: IsoEvidenceSnapshot = {
   auditWithIsoClauses: false,
   auditCovers45001: false,
   auditCovers9001: false,
+  auditCovers14001: false,
   incidentCount: 0,
   nearMissCount: 0,
   whistleblowingCount: 0,

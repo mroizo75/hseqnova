@@ -40,6 +40,9 @@ export default async function AnsattOpplaering() {
           </h1>
           <p className="text-muted-foreground">{t("header.description")}</p>
         </div>
+        <Button variant="outline" className="bg-transparent" asChild>
+          <Link href="/ansatt/opplaering/prove">Toolbox and knowledge check</Link>
+        </Button>
         <Link href="/ansatt/opplaering/ny">
           <Button>
             <GraduationCap className="h-4 w-4 mr-2" />

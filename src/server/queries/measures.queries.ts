@@ -205,6 +205,12 @@ export async function insertMeasure(input: {
   auditId?: string | null;
   goalId?: string | null;
   fireDrillId?: string | null;
+  assetInspectionId?: string | null;
+  changeId?: string | null;
+  legalRequirementId?: string | null;
+  customerFeedbackId?: string | null;
+  trainingId?: string | null;
+  createdById?: string | null;
   title: string;
   description?: string | null;
   dueAt: Date | string;
@@ -227,6 +233,12 @@ export async function insertMeasure(input: {
       auditId: input.auditId ?? null,
       goalId: input.goalId ?? null,
       fireDrillId: input.fireDrillId ?? null,
+      assetInspectionId: input.assetInspectionId ?? null,
+      changeId: input.changeId ?? null,
+      legalRequirementId: input.legalRequirementId ?? null,
+      customerFeedbackId: input.customerFeedbackId ?? null,
+      trainingId: input.trainingId ?? null,
+      createdById: input.createdById ?? null,
       title: input.title,
       description: input.description ?? null,
       dueAt: toIso(input.dueAt),

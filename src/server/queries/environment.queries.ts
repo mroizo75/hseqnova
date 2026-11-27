@@ -313,6 +313,8 @@ export async function insertEnvironmentalAspect(input: {
   goalId?: string | null;
   status?: string;
   nextReviewDate?: Date | null;
+  lifecycleStage?: string | null;
+  createdById?: string | null;
 }): Promise<EnvironmentalAspect> {
   const now = nowIso();
   const { data, error } = await getAdminDb()
@@ -337,6 +339,9 @@ export async function insertEnvironmentalAspect(input: {
       goalId: input.goalId ?? null,
       status: input.status ?? "ACTIVE",
       nextReviewDate: input.nextReviewDate ? input.nextReviewDate.toISOString() : null,
+      lifecycleStage: input.lifecycleStage ?? null,
+      createdById: input.createdById ?? null,
+      updatedById: input.createdById ?? null,
       createdAt: now,
       updatedAt: now,
     })

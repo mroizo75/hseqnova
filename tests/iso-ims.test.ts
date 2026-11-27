@@ -34,6 +34,7 @@ describe("ISO IMS pack", () => {
     const filled: IsoEvidenceSnapshot = {
       ...EMPTY_ISO_SNAPSHOT,
       contextCount: 2,
+      contextWithRelevanceCount: 2,
       interestedPartyCount: 2,
       hasScope: true,
       scopeApproved: true,

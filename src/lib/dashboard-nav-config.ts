@@ -83,6 +83,7 @@ export const DASHBOARD_NAV_CONFIG: DashboardNavItemConfig[] = [
   { href: "/dashboard/chemicals", label: "nav.chemicals", permission: "chemicals", defaultSimple: true },
   { href: "/dashboard/coshh-assessments", label: "nav.coshhAssessments", permission: "chemicals", defaultSimple: true },
   { href: "/dashboard/assets", label: "nav.assets", permission: "assets", defaultSimple: true },
+  { href: "/dashboard/sites", label: "nav.sites", permission: "inspections", defaultSimple: true },
   { href: "/dashboard/exposure-register", label: "nav.exposureRegister", permission: "exposureRegister", defaultSimple: true },
   { href: "/dashboard/projects", label: "nav.projects", permission: "constructionCompliance", defaultSimple: true },
   { href: "/dashboard/construction-compliance", label: "nav.constructionCompliance", permission: "constructionCompliance", defaultSimple: true },

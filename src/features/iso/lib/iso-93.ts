@@ -26,6 +26,14 @@ export function hasIso93Input(fields: Iso93ReviewFields): boolean {
   );
 }
 
+export function approvalBlockReason(status: string | null | undefined, actionPlan: unknown): string | null {
+  if (status !== "APPROVED") return null;
+  if (parseManagementReviewActions(actionPlan).length === 0) {
+    return "Approve the review only after at least one decision has an owner and a title. That decision becomes an action.";
+  }
+  return null;
+}
+
 export function parseManagementReviewActions(raw: unknown): ManagementReviewActionItem[] {
   if (!raw) return [];
   let parsed: unknown = raw;

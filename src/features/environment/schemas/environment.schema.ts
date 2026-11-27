@@ -24,6 +24,7 @@ export const createEnvironmentalAspectSchema = z.object({
   goalId: z.string().cuid().optional().nullable(),
   status: z.nativeEnum(EnvironmentalAspectStatus).optional(),
   nextReviewDate: z.date().optional().nullable(),
+  lifecycleStage: z.enum(["UPSTREAM", "OWN_OPERATION", "DOWNSTREAM", "ALL"]).optional().nullable(),
 });
 
 export const updateEnvironmentalAspectSchema = z.object({

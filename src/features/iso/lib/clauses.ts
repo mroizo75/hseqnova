@@ -1,10 +1,12 @@
 /**
- * ISO 45001:2018 and ISO 9001:2015 clause library for the IMS pack.
+ * ISO 45001:2018, ISO 9001:2015 and ISO 14001:2015 clause library for the IMS pack.
  * Evidence is live HSEQ Nova records — not a parallel ISO form.
  * This file is the seed/fallback library. Active editions live in IsoStandardVersion / IsoRequirement.
  */
 
-export type IsoStandard = "ISO_45001" | "ISO_9001";
+import { EXTRA_ISO_CLAUSES } from "@/features/iso/lib/extra-clauses";
+
+export type IsoStandard = "ISO_45001" | "ISO_9001" | "ISO_14001";
 export type IsoPhaseId =
   | "context"
   | "leadership"
@@ -44,7 +46,16 @@ export type IsoEvidenceKey =
   | "managementReview"
   | "incidents"
   | "correctiveAction"
-  | "continualImprovement";
+  | "continualImprovement"
+  | "hazardIdentification"
+  | "planningAction"
+  | "resources"
+  | "monitoringEquipment"
+  | "productionControl"
+  | "analysis"
+  | "environmentalAspects"
+  | "lifecycle"
+  | "environmentalEmergency";
 
 export type IsoClause = {
   id: string;
@@ -745,16 +756,34 @@ export const ISO_9001_CLAUSES: readonly IsoClause[] = [
   },
 ];
 
-export const ALL_ISO_CLAUSES: readonly IsoClause[] = [...ISO_45001_CLAUSES, ...ISO_9001_CLAUSES];
+export function isoStandardShort(standard: IsoStandard): string {
+  if (standard === "ISO_45001") return "45001";
+  if (standard === "ISO_9001") return "9001";
+  return "14001";
+}
+
+export function isoStandardName(standard: IsoStandard): string {
+  if (standard === "ISO_45001") return "ISO 45001";
+  if (standard === "ISO_9001") return "ISO 9001";
+  return "ISO 14001";
+}
+
+export const ALL_ISO_CLAUSES: readonly IsoClause[] = [
+  ...ISO_45001_CLAUSES,
+  ...ISO_9001_CLAUSES,
+  ...EXTRA_ISO_CLAUSES,
+];
+
 export function clausesForStandard(standard: IsoStandard | "BOTH"): readonly IsoClause[] {
-  if (standard === "ISO_45001") return ISO_45001_CLAUSES;
-  if (standard === "ISO_9001") return ISO_9001_CLAUSES;
+  if (standard === "ISO_45001") return ALL_ISO_CLAUSES.filter((clause) => clause.standard === "ISO_45001");
+  if (standard === "ISO_9001") return ALL_ISO_CLAUSES.filter((clause) => clause.standard === "ISO_9001");
+  if (standard === "ISO_14001") return ALL_ISO_CLAUSES.filter((clause) => clause.standard === "ISO_14001");
   return ALL_ISO_CLAUSES;
 }
 
 export function auditClauseOptions(): { value: string; label: string }[] {
   return ALL_ISO_CLAUSES.map((clause) => ({
-    value: `${clause.standard === "ISO_45001" ? "45001" : "9001"}:${clause.clause}`,
-    label: `${clause.standard === "ISO_45001" ? "ISO 45001" : "ISO 9001"} ${clause.clause} — ${clause.title}`,
+    value: `${isoStandardShort(clause.standard)}:${clause.clause}`,
+    label: `${isoStandardName(clause.standard)} ${clause.clause} — ${clause.title}`,
   }));
 }

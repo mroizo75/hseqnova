@@ -3,7 +3,7 @@ import { getRequiredTenantContext } from "@/lib/tenant-context";
 import { db } from "@/lib/db";
 import { z } from "zod";
 import { resolveScopedTenantId } from "@/lib/external-competent-person";
-import { hasIso93Input } from "@/features/iso/lib/iso-93";
+import { approvalBlockReason, hasIso93Input } from "@/features/iso/lib/iso-93";
 import { getEnabledModuleKeys } from "@/lib/require-tenant-module";
 import { tenantHasIsoPack } from "@/lib/tenant-modules";
 import { createMeasuresFromReviewPlan } from "@/server/queries/iso.queries";
@@ -144,6 +144,14 @@ export async function PATCH(
     if (validatedData.nextReviewDate) {
       updateData.nextReviewDate = new Date(validatedData.nextReviewDate);
     }
+    const approvalError = approvalBlockReason(
+      validatedData.status,
+      validatedData.actionPlan ?? existing.actionPlan,
+    );
+    if (approvalError) {
+      return NextResponse.json({ error: approvalError }, { status: 400 });
+    }
+
     if (validatedData.status === "APPROVED" && !existing.approvedAt) {
       updateData.approvedAt = new Date();
       updateData.approvedBy = userId;

@@ -1832,6 +1832,11 @@ model Measure {
   goalId                String?
   environmentalAspectId String?
   fireDrillId           String?
+  changeId              String?
+  legalRequirementId    String?
+  assetInspectionId     String?
+  customerFeedbackId    String?
+  trainingId            String?
   title                 String
   description           String?             @db.Text
   dueAt                 DateTime
@@ -1919,9 +1924,13 @@ model EnvironmentalAspect {
   monitoringFrequency ControlFrequency?           @default(ANNUAL)
   ownerId             String?
   goalId              String?
+  siteId              String?
+  lifecycleStage      String? // UPSTREAM | OWN_OPERATION | DOWNSTREAM | ALL — ISO 14001 8.1
   status              EnvironmentalAspectStatus   @default(ACTIVE)
   nextReviewDate      DateTime?
   lastMeasurementDate DateTime?
+  createdById         String?
+  updatedById         String?
   createdAt           DateTime                    @default(now())
   updatedAt           DateTime                    @updatedAt
 
@@ -1954,6 +1963,8 @@ model EnvironmentalMeasurement {
   notes           String?                        @db.Text
   responsibleId   String?
   attachmentKey   String?
+  createdById     String?
+  updatedById     String?
   createdAt       DateTime                       @default(now())
   updatedAt       DateTime                       @updatedAt
 
@@ -2851,6 +2862,8 @@ model Inspection {
   completedDate    DateTime?
   location         String?
   area             String?
+  siteId           String?
+  departmentName   String?
   riskCategory     RiskCategory?
   templateId       String? // Gammelt system: InspectionTemplate
   formTemplateId   String? // Nytt system: FormTemplate (skjemabygger)
@@ -3327,6 +3340,8 @@ model IsoContextIssue {
   description String?  @db.Text
   relevance   String?  @db.Text
   reviewedAt  DateTime?
+  createdById String?
+  updatedById String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -3345,6 +3360,8 @@ model IsoInterestedParty {
   expectations        String    @db.Text
   consultationMethod  String?
   reviewedAt          DateTime?
+  createdById         String?
+  updatedById         String?
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
 
@@ -3384,6 +3401,9 @@ model IsoLegalRequirement {
   lastEvaluationDate   DateTime?
   lastEvaluationResult String? // COMPLIANT | PARTIAL | NON_COMPLIANT | NOT_EVALUATED
   lastEvaluationNotes  String?   @db.Text
+  standards            String? // JSON array: ISO_45001, ISO_9001, ISO_14001
+  createdById          String?
+  updatedById          String?
   createdAt            DateTime  @default(now())
   updatedAt            DateTime  @updatedAt
 
@@ -6239,6 +6259,8 @@ model Asset {
   serialNumber      String?
   location          String?
   department        String?
+  siteId            String?
+  operatorId        String?
   purchaseDate      DateTime?
   commissionDate    DateTime?
   decommissionDate  DateTime?
@@ -6281,6 +6303,7 @@ model AssetInspection {
   actionRequired  String?               @db.Text
   nextDueDate     DateTime?
   certificateKey  String?
+  createdById     String?
   createdAt       DateTime              @default(now())
   updatedAt       DateTime              @updatedAt
 
@@ -7014,4 +7037,94 @@ model TrainingEngagement {
   @@index([status])
   @@index([followUpAt])
   @@index([contactEmail])
+}
+
+model TenantCommercialAgreement {
+  id                String   @id @default(cuid())
+  tenantId          String   @unique
+  monthlyPriceGbp   Float
+  billingInterval   String   @default("month")
+  includedPackIds   Json
+  aiMode            String   @default("off")
+  aiQuoteGbp        Float?
+  active            Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([tenantId])
+}
+
+model RecordLink {
+  id          String   @id @default(cuid())
+  tenantId    String
+  fromType    String
+  fromId      String
+  toType      String
+  toId        String
+  relation    String
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  @@unique([tenantId, fromType, fromId, toType, toId, relation])
+  @@index([tenantId, fromType, fromId])
+  @@index([tenantId, toType, toId])
+}
+
+model Site {
+  id        String   @id @default(cuid())
+  tenantId  String
+  name      String
+  address   String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
+}
+
+model CourseQuestion {
+  id           String   @id @default(cuid())
+  tenantId     String
+  courseKey    String
+  prompt       String   @db.Text
+  choices      Json
+  correctIndex Int
+  createdAt    DateTime @default(now())
+
+  @@index([tenantId, courseKey])
+}
+
+model CourseAttempt {
+  id           String   @id @default(cuid())
+  tenantId     String
+  userId       String
+  courseKey    String
+  scorePercent Int
+  passed       Boolean
+  createdAt    DateTime @default(now())
+
+  @@index([tenantId, userId])
+}
+
+model ToolboxSession {
+  id          String   @id @default(cuid())
+  tenantId    String
+  title       String
+  body        String   @db.Text
+  siteId      String?
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  @@index([tenantId])
+}
+
+model ToolboxAttendance {
+  id        String   @id @default(cuid())
+  tenantId  String
+  sessionId String
+  userId    String
+  signedAt  DateTime @default(now())
+
+  @@unique([sessionId, userId])
+  @@index([tenantId])
 }

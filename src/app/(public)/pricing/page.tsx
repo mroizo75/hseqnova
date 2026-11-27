@@ -82,6 +82,13 @@ export default function PricingPage() {
           </li>
         ))}
       </ul>
+      <h2 className="mb-3 text-lg font-semibold">Support</h2>
+      <p className="mb-6 text-sm text-muted-foreground">
+        The standard subscription includes email support and a request you can raise inside the product.
+        We aim to reply within two working days, Monday to Friday, 09:00–17:00 UK time. Telephone is for
+        sales and demonstrations. Certification to ISO 45001, ISO 9001 or ISO 14001 is granted by a
+        UKAS-accredited body, not by the software.
+      </p>
       <p className="text-sm text-muted-foreground">
         Need invoice billing? Email {SITE_CONFIG.contactEmail}.
       </p>

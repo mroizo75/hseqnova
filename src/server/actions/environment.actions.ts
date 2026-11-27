@@ -75,6 +75,8 @@ export async function createEnvironmentalAspect(input: Record<string, unknown>) 
       goalId: validated.goalId || null,
       status: validated.status,
       nextReviewDate: validated.nextReviewDate ?? null,
+      lifecycleStage: validated.lifecycleStage ?? null,
+      createdById: userId,
     });
 
     await AuditLog.log(tenantId, userId, "ENVIRONMENTAL_ASPECT_CREATED", "EnvironmentalAspect", aspect.id, {

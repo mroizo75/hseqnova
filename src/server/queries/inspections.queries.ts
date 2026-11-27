@@ -308,6 +308,8 @@ export async function createInspectionRecord(input: {
   formTemplateId?: string | null;
   riskCategory?: RiskCategory | null;
   area?: string | null;
+  siteId?: string | null;
+  departmentName?: string | null;
   durationMinutes?: number | null;
   followUpById?: string | null;
   nextInspection?: string | null;
@@ -392,6 +394,8 @@ export async function createInspectionRecord(input: {
       formTemplateId: input.formTemplateId || null,
       riskCategory: input.riskCategory || selectedTemplate?.riskCategory || null,
       area: input.area || null,
+      siteId: input.siteId || null,
+      departmentName: input.departmentName || null,
       durationMinutes: input.durationMinutes ?? null,
       followUpById: input.followUpById || null,
       nextInspection: input.nextInspection ? new Date(input.nextInspection).toISOString() : null,
