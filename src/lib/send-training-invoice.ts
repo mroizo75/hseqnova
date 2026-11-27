@@ -5,6 +5,7 @@ import {
   invoiceLineSummary,
   poundsToPence,
   requireInvoiceCustomer,
+  TRAINING_TAX_CODE,
   type InvoiceCustomerInput,
   type InvoiceLineInput,
 } from "@/lib/invoice-lines";
@@ -134,6 +135,7 @@ export async function sendTrainingStripeInvoice(input: {
       footer: input.note?.trim() ? input.note.trim().slice(0, 500) : undefined,
       metadata: {
         source: "training",
+        kinds: "TRAINING",
         engagementId: input.engagementId,
         organisationId: input.organisationId,
         courseKey: input.courseKey,
@@ -153,6 +155,7 @@ export async function sendTrainingStripeInvoice(input: {
         quantity: line.quantity,
         unit_amount_decimal: String(poundsToPence(line.unitAmount)),
         tax_behavior: "exclusive",
+        tax_code: TRAINING_TAX_CODE,
       });
     }
 

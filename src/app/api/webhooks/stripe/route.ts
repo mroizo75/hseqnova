@@ -13,6 +13,8 @@ import {
 } from "@/server/queries/billing.queries";
 import { isVoluntaryCancel, shouldKeepAccessAfterCancel } from "@/lib/stripe-subscription-access";
 import { isAdminAddonGrantSubscription } from "@/lib/stripe-billing";
+import { classifyInvoiceKinds, formatInvoiceKinds } from "@/lib/invoice-kind";
+import { saveInvoiceRecord } from "@/lib/invoice-record";
 import { markTrainingEngagementPaid } from "@/server/queries/training-sales.queries";
 import { parseSignupCheckoutMetadata } from "@/lib/signup-checkout";
 import Stripe from "stripe";
@@ -94,7 +96,7 @@ async function processEvent(event: Stripe.Event): Promise<void> {
     if (customerId) {
       const { data: tenant } = await db
         .from("Tenant")
-        .select("id")
+        .select("id, registrationType")
         .eq("stripeCustomerId", customerId)
         .maybeSingle();
       if (tenant?.id) {
@@ -104,6 +106,18 @@ async function processEvent(event: Stripe.Event): Promise<void> {
           .eq("stripeInvoiceId", invoice.id)
           .maybeSingle();
         const now = new Date().toISOString();
+        const metadataSource = invoice.metadata?.source;
+        const source =
+          metadataSource === "training" || metadataSource === "admin_invoice" ? metadataSource : "subscription";
+        const kinds =
+          invoice.metadata?.kinds ||
+          formatInvoiceKinds(
+            classifyInvoiceKinds({
+              description: invoice.description,
+              registrationType: (tenant.registrationType as string | null) ?? null,
+              source,
+            }),
+          );
         const payload = {
           tenantId: tenant.id,
           stripeInvoiceId: invoice.id,
@@ -125,9 +139,10 @@ async function processEvent(event: Stripe.Event): Promise<void> {
         if (existing?.id) {
           await db.from("Invoice").update(payload).eq("id", existing.id);
         } else {
-          await db.from("Invoice").insert({
+          await saveInvoiceRecord({
             id: createId(),
             ...payload,
+            kinds,
             createdAt: now,
           });
         }

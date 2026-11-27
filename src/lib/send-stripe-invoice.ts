@@ -2,11 +2,13 @@ import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { createOrGetStripeCustomer } from "@/lib/stripe-billing";
 import { getAdminDb } from "@/lib/supabase/admin";
+import { classifyInvoiceKinds, formatInvoiceKinds } from "@/lib/invoice-kind";
 import {
   daysUntilInvoiceDue,
   invoiceLineSummary,
   poundsToPence,
   requireInvoiceCustomer,
+  SOFTWARE_TAX_CODE,
   type InvoiceCustomerInput,
   type InvoiceLineInput,
 } from "@/lib/invoice-lines";
@@ -25,6 +27,7 @@ export type SentStripeInvoice = {
   description: string;
   livemode: boolean;
   purchaseOrderNumber: string | null;
+  kinds: string;
 };
 
 function stripeMessage(error: unknown): string {
@@ -74,7 +77,7 @@ export async function sendDetailedStripeInvoice(input: {
   const customer = requireInvoiceCustomer(input.customer);
   const { data: tenant, error } = await getAdminDb()
     .from("Tenant")
-    .select("id, name")
+    .select("id, name, registrationType")
     .eq("id", input.tenantId)
     .maybeSingle();
   if (error) {
@@ -103,6 +106,13 @@ export async function sendDetailedStripeInvoice(input: {
 
   const daysUntilDue = daysUntilInvoiceDue(input.dueDate);
   const description = invoiceLineSummary(input.lines);
+  const kinds = formatInvoiceKinds(
+    classifyInvoiceKinds({
+      description,
+      registrationType: (tenant.registrationType as string | null) ?? null,
+      source: "admin_invoice",
+    }),
+  );
   const note = input.note?.trim() || "";
   const stripe = getStripe();
   const customerId = await customerIdForTenant(input.tenantId);
@@ -141,7 +151,7 @@ export async function sendDetailedStripeInvoice(input: {
       currency: "gbp",
       description: description.slice(0, 500),
       footer: note ? note.slice(0, 500) : undefined,
-      metadata: { tenantId: input.tenantId, source: "admin_invoice" },
+      metadata: { tenantId: input.tenantId, source: "admin_invoice", kinds },
       ...(customer.purchaseOrderNumber
         ? { custom_fields: [{ name: "Purchase order", value: customer.purchaseOrderNumber.slice(0, 140) }] }
         : {}),
@@ -157,6 +167,7 @@ export async function sendDetailedStripeInvoice(input: {
         quantity: line.quantity,
         unit_amount_decimal: String(poundsToPence(line.unitAmount)),
         tax_behavior: "exclusive",
+        tax_code: SOFTWARE_TAX_CODE,
       });
     }
 
@@ -181,6 +192,7 @@ export async function sendDetailedStripeInvoice(input: {
       description,
       livemode: invoice.livemode,
       purchaseOrderNumber: customer.purchaseOrderNumber,
+      kinds,
     };
   } catch (cause) {
     if (invoiceId && !sent) {

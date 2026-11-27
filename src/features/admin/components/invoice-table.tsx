@@ -22,6 +22,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
+import { INVOICE_KIND_LABEL, type InvoiceKind } from "@/lib/invoice-kind";
 import { deleteInvoice } from "@/server/actions/invoice.actions";
 import { InvoiceStatusSelect } from "./invoice-status-select";
 import { MoreHorizontal, Trash2, Check } from "lucide-react";
@@ -29,7 +30,10 @@ import type { InvoiceStatus } from "@prisma/client";
 
 interface InvoiceWithTenant {
   id: string;
-  tenantId: string;
+  tenantId: string | null;
+  persisted?: boolean;
+  engagementId?: string | null;
+  kinds?: InvoiceKind[];
   invoiceNumber: string | null;
   amount: number;
   dueDate: Date;
@@ -45,6 +49,13 @@ interface InvoiceWithTenant {
     invoiceEmail: string | null;
   };
 }
+
+const KIND_CLASS: Record<InvoiceKind, string> = {
+  SOFTWARE: "border-sky-300 bg-sky-50 text-sky-900",
+  TRAINING: "border-emerald-300 bg-emerald-50 text-emerald-900",
+  DEMO: "border-amber-300 bg-amber-50 text-amber-950",
+  OTHER: "border-border bg-transparent text-foreground",
+};
 
 type FilterTab = "ALL" | InvoiceStatus;
 
@@ -164,6 +175,7 @@ export function InvoiceTable({ invoices, exportedInvoiceIds = [] }: InvoiceTable
               <TableRow>
                 <TableHead>Invoice no.</TableHead>
                 <TableHead>Organisation</TableHead>
+                <TableHead>Type</TableHead>
                 <TableHead>Description</TableHead>
                 <TableHead className="text-right">Amount</TableHead>
                 <TableHead>Due date</TableHead>
@@ -191,14 +203,31 @@ export function InvoiceTable({ invoices, exportedInvoiceIds = [] }: InvoiceTable
                   </TableCell>
                   <TableCell>
                     <div>
-                      <Link href={`/admin/tenants/${invoice.tenantId}`} className="font-medium hover:underline">
-                        {invoice.tenant.name}
-                      </Link>
+                      {invoice.tenantId ? (
+                        <Link href={`/admin/tenants/${invoice.tenantId}`} className="font-medium hover:underline">
+                          {invoice.tenant.name}
+                        </Link>
+                      ) : invoice.engagementId ? (
+                        <Link href={`/admin/crm/training/${invoice.engagementId}`} className="font-medium hover:underline">
+                          {invoice.tenant.name}
+                        </Link>
+                      ) : (
+                        <span className="font-medium">{invoice.tenant.name}</span>
+                      )}
                       {(invoice.tenant.invoiceEmail || invoice.tenant.contactEmail) && (
                         <span className="block text-xs text-muted-foreground">
                           {invoice.tenant.invoiceEmail || invoice.tenant.contactEmail}
                         </span>
                       )}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex flex-wrap gap-1">
+                      {(invoice.kinds ?? []).map((kind) => (
+                        <Badge key={kind} variant="outline" className={`text-[10px] ${KIND_CLASS[kind]}`}>
+                          {INVOICE_KIND_LABEL[kind]}
+                        </Badge>
+                      ))}
                     </div>
                   </TableCell>
                   <TableCell className="max-w-[200px] truncate text-sm text-muted-foreground">
@@ -216,10 +245,16 @@ export function InvoiceTable({ invoices, exportedInvoiceIds = [] }: InvoiceTable
                       : "-"}
                   </TableCell>
                   <TableCell>
-                    <InvoiceStatusSelect
-                      invoiceId={invoice.id}
-                      currentStatus={invoice.status}
-                    />
+                    {invoice.persisted === false ? (
+                      <span className="text-sm text-muted-foreground">
+                        {invoice.status === "PAID" ? "Paid" : invoice.status === "CANCELLED" ? "Cancelled" : "Sent"}
+                      </span>
+                    ) : (
+                      <InvoiceStatusSelect
+                        invoiceId={invoice.id}
+                        currentStatus={invoice.status}
+                      />
+                    )}
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">
                     {invoice.period || "-"}
@@ -242,7 +277,7 @@ export function InvoiceTable({ invoices, exportedInvoiceIds = [] }: InvoiceTable
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem
                           className="text-destructive focus:text-destructive"
-                          disabled={!!invoice.stripeInvoiceId || deletingId === invoice.id}
+                          disabled={invoice.persisted === false || !!invoice.stripeInvoiceId || deletingId === invoice.id}
                           onClick={() => handleDelete(invoice.id)}
                         >
                           <Trash2 className="mr-2 h-4 w-4" />

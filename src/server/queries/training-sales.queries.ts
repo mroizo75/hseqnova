@@ -1,5 +1,7 @@
 import { getAdminDb } from "@/lib/supabase/admin";
 import { createId } from "@/lib/ids";
+import { classifyInvoiceKinds, formatInvoiceKinds } from "@/lib/invoice-kind";
+import { saveInvoiceRecord } from "@/lib/invoice-record";
 import { canSeeAllCrm, type PlatformStaff } from "@/lib/platform-access";
 import { SITE_CONFIG } from "@/lib/seo-config";
 import { OPEN_DEAL_STAGES } from "@/features/crm/lib/types";
@@ -741,25 +743,38 @@ export async function recordTrainingInvoice(input: {
     createdAt: now,
   });
 
+  let registrationType: string | null = null;
   if (input.engagement.tenantId) {
-    await db.from("Invoice").insert({
-      id: createId(),
-      tenantId: input.engagement.tenantId,
-      stripeInvoiceId: input.stripeInvoiceId,
-      invoiceNumber: input.invoiceNumber,
-      amount: input.amount,
-      amountExVat: input.amountExVat,
-      vatAmount: Math.round((input.amount - input.amountExVat) * 100) / 100,
-      vatRate: input.amountExVat > 0 ? Math.round(((input.amount - input.amountExVat) / input.amountExVat) * 100) : 0,
-      currency: input.currency,
-      purchaseOrderNumber: input.purchaseOrderNumber,
-      dueDate: input.dueDate,
-      status: "SENT",
-      description: input.engagement.courseTitle,
-      createdAt: now,
-      updatedAt: now,
-    });
+    const { data: tenant } = await db
+      .from("Tenant")
+      .select("registrationType")
+      .eq("id", input.engagement.tenantId)
+      .maybeSingle();
+    registrationType = (tenant?.registrationType as string | null) ?? null;
   }
+  const description = `${input.engagement.courseTitle} — workplace competence training`;
+  await saveInvoiceRecord({
+    id: createId(),
+    tenantId: input.engagement.tenantId,
+    companyName: input.engagement.organisationName,
+    engagementId: input.engagement.id,
+    kinds: formatInvoiceKinds(
+      classifyInvoiceKinds({ description, registrationType, source: "training" }),
+    ),
+    stripeInvoiceId: input.stripeInvoiceId,
+    invoiceNumber: input.invoiceNumber,
+    amount: input.amount,
+    amountExVat: input.amountExVat,
+    vatAmount: Math.round((input.amount - input.amountExVat) * 100) / 100,
+    vatRate: input.amountExVat > 0 ? Math.round(((input.amount - input.amountExVat) / input.amountExVat) * 100) : 0,
+    currency: input.currency,
+    purchaseOrderNumber: input.purchaseOrderNumber,
+    dueDate: input.dueDate,
+    status: "SENT",
+    description,
+    createdAt: now,
+    updatedAt: now,
+  });
 }
 
 export async function cancelTrainingEngagement(input: {

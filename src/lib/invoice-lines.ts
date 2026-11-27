@@ -1,3 +1,6 @@
+export const SOFTWARE_TAX_CODE = "txcd_10000000";
+export const TRAINING_TAX_CODE = "txcd_20030000";
+
 export type InvoiceLineInput = {
   description: string;
   quantity: number;

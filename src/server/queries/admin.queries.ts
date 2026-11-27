@@ -1,3 +1,4 @@
+import { resolveInvoiceKinds, type InvoiceKind } from "@/lib/invoice-kind";
 import { getAdminDb } from "@/lib/supabase/admin";
 import { assessTenantBilling } from "@/server/queries/billing.queries";
 import { OPEN_DEAL_STAGES } from "@/features/crm/lib/types";
@@ -594,9 +595,29 @@ export async function loadAdminUserEditor(userId: string) {
   };
 }
 
+type TrainingOrganisation = { name: string; tenantId: string | null };
+
+type TrainingInvoiceRow = {
+  id: string;
+  stripeInvoiceId: string | null;
+  courseTitle: string;
+  delegateCount: number;
+  unitPriceGbp: number | null;
+  status: string;
+  invoiceEmail: string | null;
+  createdAt: string;
+  updatedAt: string;
+  organisation: TrainingOrganisation | TrainingOrganisation[] | null;
+};
+
+function trainingOrganisation(organisation: TrainingInvoiceRow["organisation"]): TrainingOrganisation {
+  const row = Array.isArray(organisation) ? organisation[0] : organisation;
+  return { name: row?.name ?? "Training customer", tenantId: row?.tenantId ?? null };
+}
+
 export async function loadAdminInvoices() {
   const db = getAdminDb();
-  const [invoicesRes, tenantsRes, exportsRes] = await Promise.all([
+  const [invoicesRes, tenantsRes, exportsRes, trainingRes] = await Promise.all([
     db.from("Invoice").select("*").order("dueDate", { ascending: false }).limit(200),
     db
       .from("Tenant")
@@ -604,19 +625,37 @@ export async function loadAdminInvoices() {
       .in("status", ["ACTIVE", "TRIAL", "SUSPENDED"])
       .order("name", { ascending: true }),
     db.from("InvoiceExport").select("*").order("createdAt", { ascending: false }).limit(20),
+    db
+      .from("TrainingEngagement")
+      .select("id, stripeInvoiceId, courseTitle, delegateCount, unitPriceGbp, status, invoiceEmail, createdAt, updatedAt, organisation:CrmOrganisation(name, tenantId)")
+      .not("stripeInvoiceId", "is", null)
+      .order("createdAt", { ascending: false })
+      .limit(200),
   ]);
   throwIf(invoicesRes.error, "INVOICE_LIST_FAILED");
   throwIf(tenantsRes.error, "TENANT_LIST_FAILED");
   throwIf(exportsRes.error, "EXPORT_LIST_FAILED");
+  throwIf(trainingRes.error, "TRAINING_INVOICE_LIST_FAILED");
 
   const invoices = invoicesRes.data ?? [];
-  const tenantIds = [...new Set(invoices.map((row) => row.tenantId as string))];
+  const trainingInvoices = (trainingRes.data ?? []) as TrainingInvoiceRow[];
+  const tenantIds = [
+    ...new Set(
+      [
+        ...invoices.map((row) => row.tenantId as string | null),
+        ...trainingInvoices.map((row) => trainingOrganisation(row.organisation).tenantId),
+      ].filter((id): id is string => Boolean(id)),
+    ),
+  ];
   const { data: invoiceTenants, error: invoiceTenantError } =
     tenantIds.length > 0
-      ? await db.from("Tenant").select("id, name, contactEmail, invoiceEmail").in("id", tenantIds)
+      ? await db.from("Tenant").select("id, name, contactEmail, invoiceEmail, registrationType").in("id", tenantIds)
       : { data: [], error: null };
   throwIf(invoiceTenantError, "TENANT_LOOKUP_FAILED");
   const tenantById = new Map((invoiceTenants ?? []).map((tenant) => [tenant.id as string, tenant]));
+  const recordedStripeIds = new Set(
+    invoices.map((row) => row.stripeInvoiceId as string | null).filter((id): id is string => Boolean(id)),
+  );
 
   const exporterIds = [...new Set((exportsRes.data ?? []).map((row) => row.exportedById as string))];
   const { data: exporters, error: exporterError } =
@@ -627,18 +666,76 @@ export async function loadAdminInvoices() {
   const exporterById = new Map((exporters ?? []).map((user) => [user.id as string, user]));
 
   return {
-    invoices: invoices.map((row) => ({
-      ...row,
-      amount: Number(row.amount),
-      dueDate: new Date(row.dueDate as string),
-      paidDate: row.paidDate ? new Date(row.paidDate as string) : null,
-      createdAt: new Date(row.createdAt as string),
-      tenant: {
-        name: (tenantById.get(row.tenantId as string)?.name as string | undefined) ?? "Organisation",
-        contactEmail: (tenantById.get(row.tenantId as string)?.contactEmail as string | null | undefined) ?? null,
-        invoiceEmail: (tenantById.get(row.tenantId as string)?.invoiceEmail as string | null | undefined) ?? null,
-      },
-    })),
+    invoices: [
+      ...invoices.map((row) => {
+        const tenantId = (row.tenantId as string | null) ?? null;
+        const tenant = tenantId ? tenantById.get(tenantId) : undefined;
+        const training = trainingInvoices.find((item) => item.stripeInvoiceId && item.stripeInvoiceId === row.stripeInvoiceId);
+        const trainingCompany = training ? trainingOrganisation(training.organisation) : null;
+        const kinds: InvoiceKind[] = resolveInvoiceKinds({
+          stored: row.kinds as string | null,
+          description: (row.description as string | null) ?? training?.courseTitle ?? null,
+          registrationType: (tenant?.registrationType as string | null) ?? null,
+          source: training ? "training" : null,
+        });
+        return {
+          ...row,
+          tenantId,
+          persisted: true,
+          engagementId: (row.engagementId as string | null) ?? training?.id ?? null,
+          kinds,
+          amount: Number(row.amount),
+          dueDate: new Date(row.dueDate as string),
+          paidDate: row.paidDate ? new Date(row.paidDate as string) : null,
+          createdAt: new Date(row.createdAt as string),
+          tenant: {
+            name:
+              (tenant?.name as string | undefined) ??
+              (row.companyName as string | null) ??
+              trainingCompany?.name ??
+              "Organisation",
+            contactEmail: (tenant?.contactEmail as string | null | undefined) ?? null,
+            invoiceEmail:
+              (tenant?.invoiceEmail as string | null | undefined) ?? training?.invoiceEmail ?? null,
+          },
+        };
+      }),
+      ...trainingInvoices
+        .filter((row) => row.stripeInvoiceId && !recordedStripeIds.has(row.stripeInvoiceId))
+        .map((row) => {
+          const company = trainingOrganisation(row.organisation);
+          const tenant = company.tenantId ? tenantById.get(company.tenantId) : undefined;
+          const amount =
+            row.unitPriceGbp != null ? Math.round(row.unitPriceGbp * row.delegateCount * 100) / 100 : 0;
+          const createdAt = new Date(row.createdAt);
+          const status = row.status === "PAID" ? "PAID" : row.status === "CANCELLED" ? "CANCELLED" : "SENT";
+          return {
+            id: `training-${row.id}`,
+            tenantId: company.tenantId,
+            persisted: false,
+            engagementId: row.id,
+            stripeInvoiceId: row.stripeInvoiceId,
+            invoiceNumber: null,
+            amount,
+            dueDate: createdAt,
+            paidDate: status === "PAID" ? new Date(row.updatedAt) : null,
+            status,
+            period: null,
+            description: `${row.courseTitle} — workplace competence training`,
+            kinds: resolveInvoiceKinds({
+              description: row.courseTitle,
+              registrationType: (tenant?.registrationType as string | null) ?? null,
+              source: "training",
+            }),
+            createdAt,
+            tenant: {
+              name: (tenant?.name as string | undefined) ?? company.name,
+              contactEmail: null,
+              invoiceEmail: row.invoiceEmail,
+            },
+          };
+        }),
+    ],
     tenants: (tenantsRes.data ?? []) as Array<{
       id: string;
       name: string;

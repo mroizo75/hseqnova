@@ -312,6 +312,10 @@ async function TenantDetails({ id }: { id: string }) {
               </CardHeader>
               <CardContent>
                 <SendInvoiceForm
+                  key={
+                    invoiceLines.map((line) => `${line.description}:${line.quantity}:${line.unitAmount}`).join("|") ||
+                    "empty"
+                  }
                   tenantId={tenant.id}
                   hasStripeCustomer={Boolean(tenant.stripeCustomerId)}
                   customer={{

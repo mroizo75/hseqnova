@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { TRAINING_COURSES } from "@/features/training-sales/lib/catalogue";
 import { sendTenantInvoice } from "@/server/actions/send-invoice.actions";
 import { Loader2, Plus, Send, Trash2 } from "lucide-react";
 
@@ -84,6 +85,15 @@ function blankLine(): DraftLine {
   return {
     key: crypto.randomUUID(),
     description: "",
+    quantity: "1",
+    unitAmount: "",
+  };
+}
+
+function courseLine(title: string): DraftLine {
+  return {
+    key: crypto.randomUUID(),
+    description: title,
     quantity: "1",
     unitAmount: "",
   };
@@ -359,18 +369,39 @@ export function SendInvoiceForm({
       </div>
 
         <div className="space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <Label>What they are paying for</Label>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={submitting || lines.length >= 20}
-              onClick={() => setLines((current) => [...current, blankLine()])}
-            >
-              <Plus className="mr-2 h-4 w-4" />
-              Add line
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <select
+                aria-label="Add a training course"
+                className="flex h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+                value=""
+                disabled={submitting || lines.length >= 20}
+                onChange={(event) => {
+                  const course = TRAINING_COURSES.find((item) => item.key === event.target.value);
+                  if (!course) return;
+                  setLines((current) => [...current, courseLine(course.title)]);
+                }}
+              >
+                <option value="">Add a course</option>
+                {TRAINING_COURSES.map((course) => (
+                  <option key={course.key} value={course.key}>
+                    {course.title}
+                  </option>
+                ))}
+              </select>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="bg-transparent"
+                disabled={submitting || lines.length >= 20}
+                onClick={() => setLines((current) => [...current, blankLine()])}
+              >
+                <Plus className="mr-2 h-4 w-4" />
+                Add line
+              </Button>
+            </div>
           </div>
           <div className="hidden gap-2 text-xs text-muted-foreground md:grid md:grid-cols-[1fr_5rem_8rem_auto]">
             <span>Description</span>
@@ -422,7 +453,7 @@ export function SendInvoiceForm({
           </div>
         ))}
         <p className="text-xs text-muted-foreground">
-          Amounts are exclusive of VAT. Reverse charge applies where the customer is VAT-registered.
+          Courses are the same list as the training page. Quantity is the number of people, and the unit price is per person, exclusive of VAT. Reverse charge applies where the customer is VAT-registered.
         </p>
       </div>
 

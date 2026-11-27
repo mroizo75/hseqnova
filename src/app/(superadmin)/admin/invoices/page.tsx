@@ -49,7 +49,7 @@ export default async function InvoicesPage() {
         <div>
           <h1 className="text-3xl font-bold">Invoices</h1>
           <p className="text-muted-foreground">
-            Send a Stripe invoice and export what has been billed
+            Software, training and demo invoices, including a course for a company that is not yet a customer
           </p>
         </div>
         <CreateInvoiceDialog tenants={tenants} defaultDueDate={defaultInvoiceDueDate()} />

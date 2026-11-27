@@ -28,6 +28,7 @@ export function TrainingInvoiceForm({
   const [saving, setSaving] = useState(false);
   const [sending, setSending] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const [invoiceError, setInvoiceError] = useState("");
   const locked = engagement.status === "CANCELLED";
   const invoiced = Boolean(engagement.stripeInvoiceId);
 
@@ -64,26 +65,35 @@ export function TrainingInvoiceForm({
 
   const onInvoice = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setInvoiceError("");
     setSending(true);
     const data = new FormData(event.currentTarget);
-    const result = await sendTrainingBookingInvoice({
-      ...read(event.currentTarget),
-      dueDate: String(data.get("dueDate") ?? ""),
-      invoiceEmail: String(data.get("invoiceEmail") ?? ""),
-      addressLine1: String(data.get("addressLine1") ?? ""),
-      city: String(data.get("city") ?? ""),
-      postcode: String(data.get("postcode") ?? ""),
-      vatNumber: String(data.get("vatNumber") ?? ""),
-      purchaseOrderNumber: String(data.get("purchaseOrderNumber") ?? ""),
-      note: String(data.get("note") ?? ""),
-    });
-    setSending(false);
-    if (!result.success) {
-      toast({ variant: "destructive", title: "Invoice was not sent", description: result.error });
-      return;
+    try {
+      const result = await sendTrainingBookingInvoice({
+        ...read(event.currentTarget),
+        dueDate: String(data.get("dueDate") ?? ""),
+        invoiceEmail: String(data.get("invoiceEmail") ?? ""),
+        addressLine1: String(data.get("addressLine1") ?? ""),
+        city: String(data.get("city") ?? ""),
+        postcode: String(data.get("postcode") ?? ""),
+        vatNumber: String(data.get("vatNumber") ?? ""),
+        purchaseOrderNumber: String(data.get("purchaseOrderNumber") ?? ""),
+        note: String(data.get("note") ?? ""),
+      });
+      setSending(false);
+      if (!result.success) {
+        setInvoiceError(result.error);
+        toast({ variant: "destructive", title: "Invoice was not sent", description: result.error });
+        return;
+      }
+      toast({ title: "Invoice sent", description: "The customer has the Stripe invoice, and the renewal task is in the CRM." });
+      router.refresh();
+    } catch (error) {
+      setSending(false);
+      const message = error instanceof Error ? error.message : "Stripe could not send the invoice";
+      setInvoiceError(message);
+      toast({ variant: "destructive", title: "Invoice was not sent", description: message });
     }
-    toast({ title: "Invoice sent", description: "The customer has the Stripe invoice, and the renewal task is in the CRM." });
-    router.refresh();
   };
 
   const onCancel = async () => {
@@ -187,6 +197,7 @@ export function TrainingInvoiceForm({
             {sending ? "Sending invoice…" : "Send Stripe invoice"}
           </Button>
         )}
+        {invoiceError ? <p className="w-full text-sm text-destructive">{invoiceError}</p> : null}
       </div>
       {!locked && (
         <div className="md:col-span-2 border-t pt-4">

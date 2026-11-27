@@ -900,7 +900,10 @@ enum BillingInterval {
 
 model Invoice {
   id               String        @id @default(cuid())
-  tenantId         String
+  tenantId         String?
+  companyName      String?
+  engagementId     String?
+  kinds            String        @default("SOFTWARE")
   stripeInvoiceId  String?       @unique
   invoiceNumber    String?
   amount           Float
@@ -918,11 +921,12 @@ model Invoice {
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
 
-  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenant Tenant? @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@index([tenantId])
   @@index([status])
   @@index([stripeInvoiceId])
+  @@index([engagementId])
 }
 
 enum InvoiceStatus {

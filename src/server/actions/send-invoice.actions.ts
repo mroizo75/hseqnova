@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requirePlatformStaff } from "@/lib/require-platform-staff";
 import { createId } from "@/lib/ids";
-import { getAdminDb } from "@/lib/supabase/admin";
+import { saveInvoiceRecord } from "@/lib/invoice-record";
 import { sendDetailedStripeInvoice } from "@/lib/send-stripe-invoice";
 
 const lineSchema = z.object({
@@ -89,21 +89,15 @@ export async function sendTenantInvoice(input: z.infer<typeof sendInvoiceSchema>
       paidDate: null,
       status: "SENT",
       description: sent.description,
+      kinds: sent.kinds,
       updatedAt: now,
     };
 
-    const db = getAdminDb();
-    const { error: insertError } = await db.from("Invoice").insert({
+    const saved = await saveInvoiceRecord({
       id: createId(),
       ...payload,
       createdAt: now,
     });
-
-    let saved = !insertError;
-    if (insertError?.code === "23505") {
-      const { error: updateError } = await db.from("Invoice").update(payload).eq("stripeInvoiceId", sent.stripeInvoiceId);
-      saved = !updateError;
-    }
 
     revalidatePath(`/admin/tenants/${validated.tenantId}`);
     revalidatePath("/admin/invoices");
