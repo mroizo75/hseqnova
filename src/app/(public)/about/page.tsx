@@ -296,12 +296,11 @@ function ProductSection() {
             The product
           </p>
           <h2 className="mt-3 font-display text-3xl font-medium tracking-tight text-balance md:text-4xl">
-            Core HSEQ for daily duties. Industry add-ons when the work asks for them.
+            One system for daily duties and the specialist work.
           </h2>
           <p className="mt-6 text-base leading-relaxed text-[hsl(var(--home-ink)/0.72)]">
-            Every company gets the core modules — the duties that apply to almost every UK
-            employer. Construction, hazardous substances and other specialist packs are
-            available as add-ons, so you only pay for what the work requires.
+            £29 a month includes the duties that apply to almost every UK employer, plus
+            construction, hazardous substances and the other specialist records.
           </p>
         </div>
 

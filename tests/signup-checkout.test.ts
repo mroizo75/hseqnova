@@ -16,14 +16,14 @@ import {
 } from "../src/lib/signup-checkout";
 
 describe("self-serve signup checkout", () => {
-  it("resolves Core plus selected add-on Stripe price IDs", () => {
+  it("charges only the £29 subscription, not separate add-on prices", () => {
     const env: Record<string, string> = {
       STRIPE_PRICE_CORE_MONTHLY: "price_core",
       STRIPE_PRICE_RAMS_MONTHLY: "price_rams",
       STRIPE_PRICE_ENVIRONMENT_MONTHLY: "price_env",
     };
     const result = resolveSignupPriceIds(["environment", "rams", "unknown"], "month", (name) => env[name] ?? null);
-    assert.deepEqual(result.priceIds, ["price_core", "price_rams", "price_env"]);
+    assert.deepEqual(result.priceIds, ["price_core"]);
     assert.deepEqual(result.missing, []);
   });
 
@@ -33,7 +33,7 @@ describe("self-serve signup checkout", () => {
       STRIPE_PRICE_RAMS_YEARLY: "price_rams_y",
     };
     const result = resolveSignupPriceIds(["rams"], "year", (name) => env[name] ?? null);
-    assert.deepEqual(result.priceIds, ["price_core_y", "price_rams_y"]);
+    assert.deepEqual(result.priceIds, ["price_core_y"]);
     assert.deepEqual(result.missing, []);
 
     const yearly = buildSignupMetadata("tenant_1", ["rams"], "year");
@@ -48,7 +48,7 @@ describe("self-serve signup checkout", () => {
   it("lists missing Stripe price env names", () => {
     const result = resolveSignupPriceIds(["cdm"], "month", () => null);
     assert.deepEqual(result.priceIds, []);
-    assert.deepEqual(result.missing, [HSEQ_CORE.stripePriceEnv, "STRIPE_PRICE_CDM_MONTHLY"]);
+    assert.deepEqual(result.missing, [HSEQ_CORE.stripePriceEnv]);
   });
 
   it("builds and parses signup checkout metadata for the webhook", () => {

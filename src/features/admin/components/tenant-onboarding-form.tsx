@@ -402,7 +402,7 @@ export function TenantOnboardingForm({ salesRep }: TenantOnboardingFormProps) {
                         <p className="text-sm text-muted-foreground">{plan.employeeRange}</p>
                       </div>
                       <div className="text-right">
-                        <p className="text-2xl font-bold">NOK {plan.yearlyPrice.toLocaleString("en-GB")}</p>
+                        <p className="text-2xl font-bold">£{plan.yearlyPrice.toLocaleString("en-GB")}</p>
                         <p className="text-xs text-muted-foreground">/ year</p>
                       </div>
                     </div>

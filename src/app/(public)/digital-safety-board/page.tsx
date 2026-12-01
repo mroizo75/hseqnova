@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MultipleStructuredData } from "@/components/seo/structured-data";
-import { ADDON_PACKS, HSEQ_CORE, UK_VAT_PERCENT } from "@/lib/billing-catalog";
+import { HSEQ_CORE, UK_VAT_PERCENT } from "@/lib/billing-catalog";
 import { formatGbp } from "@/lib/homepage-content";
 import {
   getBreadcrumbSchema,
@@ -29,12 +29,10 @@ import {
 
 const PAGE_TITLE = "Digital Site Safety Board for UK Construction | HSEQ Nova";
 const PAGE_DESCRIPTION =
-  "A digital safety board for UK construction sites. Shows F10, CPP, first aider, fire marshal, RAMS and accident tally at the gate — with no personal data on public screens. GDPR compliant. From £30/month.";
+  "A digital safety board for UK construction sites. Shows F10, CPP, first aider, fire marshal, RAMS and accident tally at the gate — with no personal data on public screens. GDPR compliant. Included in HSEQ Nova at £29/month.";
 const PAGE_PATH = "/digital-safety-board";
 const PAGE_KEYWORDS =
   "digital safety board, site safety board, construction site board, CDM 2015 site information, digital site induction, site gate board, F10 notice board, QR site access";
-
-const safetyBoardPack = ADDON_PACKS.find((p) => p.id === "safety-board")!;
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -67,7 +65,7 @@ const THREE_MODES = [
   },
   {
     icon: Shield,
-    title: "HSEQ add-on",
+    title: "Included in HSEQ Nova",
     text: "Connect the board to your live HSEQ data. First aiders, fire marshals, RAMS and the accident tally pull from the same system your competent person already uses — no double entry.",
   },
   {
@@ -104,7 +102,7 @@ const FAQS = [
   {
     question: "Do I need the full HSEQ Nova system to use the safety board?",
     answer:
-      "No. You can run a standalone board without HSEQ Nova Core. If you do subscribe to Core, switching on the safety board add-on pulls live data — first aiders, RAMS and accident tallies update automatically.",
+      "The board is part of HSEQ Nova at £29 a month. It pulls live data — first aiders, RAMS and accident tallies — from the same system.",
   },
   {
     question: "How does the board handle personal data and GDPR?",
@@ -123,7 +121,7 @@ const FAQS = [
   },
   {
     question: "How much does the digital safety board cost?",
-    answer: `The safety board add-on is ${formatGbp(safetyBoardPack.monthlyPriceGbp)} per month excluding VAT. If you use it as a standalone board (without HSEQ Nova Core), the same price applies. There is no per-site charge — one subscription covers all your projects.`,
+    answer: `The digital safety board is included in HSEQ Nova at ${formatGbp(HSEQ_CORE.monthlyPriceGbp)} per month excluding VAT. There is no per-site charge — one subscription covers all your projects.`,
   },
   {
     question: "Does the board help with SSIP or CHAS applications?",
@@ -153,11 +151,11 @@ function getJsonLd() {
       description: PAGE_DESCRIPTION,
       offers: {
         "@type": "Offer",
-        price: String(safetyBoardPack.monthlyPriceGbp),
+        price: String(HSEQ_CORE.monthlyPriceGbp),
         priceCurrency: "GBP",
         priceSpecification: {
           "@type": "UnitPriceSpecification",
-          price: String(safetyBoardPack.monthlyPriceGbp),
+          price: String(HSEQ_CORE.monthlyPriceGbp),
           priceCurrency: "GBP",
           valueAddedTaxIncluded: false,
           billingDuration: "P1M",
@@ -247,7 +245,7 @@ function Hero() {
             </Button>
           </div>
           <p className="mt-4 text-sm text-white/60">
-            {formatGbp(safetyBoardPack.monthlyPriceGbp)}/month ex VAT · no per-site charge
+            {formatGbp(HSEQ_CORE.monthlyPriceGbp)}/month ex VAT · the whole system, no per-site charge
           </p>
         </div>
         <div className="relative">
@@ -442,11 +440,9 @@ function PricingStrip() {
           One price, all your sites
         </h2>
         <p className="mt-4 text-[hsl(var(--home-ink)/0.72)]">
-          The digital safety board is{" "}
-          <strong>{formatGbp(safetyBoardPack.monthlyPriceGbp)} per month</strong>{" "}
-          excluding {UK_VAT_PERCENT}% VAT. No per-site or per-screen surcharge. Use it
-          standalone or as an add-on to HSEQ Nova Core at{" "}
-          {formatGbp(HSEQ_CORE.monthlyPriceGbp)}/month.
+          The digital safety board is included in HSEQ Nova at{" "}
+          <strong>{formatGbp(HSEQ_CORE.monthlyPriceGbp)} per month</strong>{" "}
+          excluding {UK_VAT_PERCENT}% VAT. No per-site or per-screen surcharge.
         </p>
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Button

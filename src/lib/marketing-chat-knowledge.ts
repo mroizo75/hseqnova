@@ -33,7 +33,7 @@ const PACK_RULES: readonly { pattern: RegExp; packIds: readonly AddonPackId[]; r
   {
     pattern: /\b(rams|method statement)\b/i,
     packIds: ["rams"],
-    reason: "Task-level risk assessments and method statements sit in the RAMS add-on.",
+    reason: "Task-level risk assessments and method statements are included.",
   },
   {
     pattern: /\b(coshh|chemical|solvent|paint|fume|hazardous substance|safety data sheet|\bsds\b)\b/i,
@@ -48,7 +48,7 @@ const PACK_RULES: readonly { pattern: RegExp; packIds: readonly AddonPackId[]; r
   {
     pattern: /\b(iso 14001|environmental aspect)\b/i,
     packIds: ["environment"],
-    reason: "An environmental management system is the Environment add-on, not a Core HSWA duty.",
+    reason: "An environmental management system is included. It is not an HSWA duty.",
   },
 ];
 
@@ -75,7 +75,7 @@ function gbp(amount: number): string {
 export function buildMarketingKnowledge(): string {
   const coreYearly = yearlyPriceGbp(HSEQ_CORE.monthlyPriceGbp);
   const addonLines = ADDON_PACKS.map((pack) => {
-    return `- ${pack.name}: ${gbp(pack.monthlyPriceGbp)}/month or ${gbp(yearlyPriceGbp(pack.monthlyPriceGbp))}/year (${ANNUAL_DISCOUNT_PERCENT}% off). ${pack.description} Legal hook: ${pack.legalHook}. Page: ${packPage(pack.id)}`;
+    return `- ${pack.name}: included in the ${gbp(HSEQ_CORE.monthlyPriceGbp)} subscription. ${pack.description} Legal hook: ${pack.legalHook}. Page: ${packPage(pack.id)}`;
   }).join("\n");
 
   const faqs = HOME_FAQS.map((item) => `Q: ${item.question}\nA: ${item.answer}`).join("\n\n");
@@ -92,22 +92,22 @@ Free workplace safety check (indicative only, not an audit): ${SITE_CONFIG.url}/
 Start checkout: ${SITE_CONFIG.url}/register
 Pricing page: ${SITE_CONFIG.url}/pricing
 
-CORE — ${HSEQ_CORE.name}
+PRICE — ${HSEQ_CORE.name}
 ${gbp(HSEQ_CORE.monthlyPriceGbp)} per month excluding VAT, or ${gbp(coreYearly)} per year with ${ANNUAL_DISCOUNT_PERCENT}% off.
-Billed per company. Unlimited users. No per-seat fee.
-Included: living health and safety policy (HSWA s.2(3) statement, organisation, arrangements); digital accident book (lawful instead of paper; keep 3 years); RIDDOR triage (death without delay, specified injury 10 days, over-seven-day 15 days — does NOT submit to HSE; the responsible person files on hse.gov.uk); risk assessments (MHSWR); procedures/documents; workplace inspections; fire drills (Fire Safety Order 2005); training records; actions; organisation chart.
+One price for the whole system. Billed per company. Unlimited users. No per-seat fee. No paid add-ons.
+Included: living health and safety policy (HSWA s.2(3) statement, organisation, arrangements); digital accident book (lawful instead of paper; keep 3 years); RIDDOR triage (death without delay, specified injury 10 days, over-seven-day 15 days — does NOT submit to HSE; the responsible person files on hse.gov.uk); risk assessments (MHSWR); RAMS; COSHH; CDM 2015; digital safety board; ISO 45001 and 9001 work guide; environment; procedures/documents; workplace inspections; fire drills (Fire Safety Order 2005); training records; actions; organisation chart.
 Does not report RIDDOR to the HSE automatically.
 
-ADD-ONS (optional, switch on when the work needs them)
+INCLUDED FEATURES (not priced separately)
 ${addonLines}
 
 WHAT FITS WHICH COMPANY
-- Office, warehouse, shop, cafe, most SMEs: Core only.
-- Construction / contractors / CDM sites: Core + RAMS + CDM 2015 + digital safety board.
-- Chemicals, paints, dusts, fumes: Core + COSHH.
-- CHAS / Constructionline / ISO 45001 and 9001: Core, then the ISO pack for the work guide, clause map, internal audits and management review. UKAS grants the certificate, not the software.
-- ISO 14001 EMS: Environment add-on (optional, not an HSWA duty).
-Digital safety board can run standalone without Core at the same board price; with Core it pulls live first aiders, RAMS and accident tally. Personal names stay off the public screen (UK GDPR).
+- Every company, including office, warehouse, shop, cafe and construction: the same £29 subscription.
+- Construction / contractors / CDM sites: RAMS, CDM 2015 and the digital safety board are already included.
+- Chemicals, paints, dusts, fumes: COSHH is included.
+- CHAS / Constructionline / ISO 45001 and 9001: the ISO work guide, clause map, internal audits and management review are included. UKAS grants the certificate, not the software.
+- ISO 14001 EMS: environment is included. It is not an HSWA duty.
+The digital safety board pulls live first aiders, RAMS and accident tally. Personal names stay off the public screen (UK GDPR).
 
 PAYMENT
 Card or Bacs Direct Debit. Monthly or yearly. Invoice Net 30 on request via ${SITE_CONFIG.contactEmail}.

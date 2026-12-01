@@ -12,7 +12,7 @@ export function DemoAccessBanner({ trialEndsAt }: { trialEndsAt: string }) {
       <Link href="/subscribe" className="font-medium underline">
         Subscribe
       </Link>{" "}
-      to keep access. You choose Core plus add-ons and pay in Stripe.
+      to keep access. The subscription is £29 a month and includes every feature.
     </div>
   );
 }

@@ -43,4 +43,14 @@ describe("product access", () => {
     );
     assert.equal(billingMark(tenant, { stripeStatus: "active", paidUntilUnix: future }, now), "paid");
   });
+
+  it("lets an invoice subscription in when Stripe is not linked", () => {
+    const tenant = { status: "ACTIVE", registrationType: "STANDARD", hasActiveLocalSubscription: true };
+    assert.equal(decideProductAccess(tenant, {}, now), "ok");
+    assert.equal(billingMark(tenant, {}, now), "paid");
+    assert.equal(
+      decideProductAccess(tenant, { stripeStatus: "past_due", paidUntilUnix: future }, now),
+      "pay",
+    );
+  });
 });

@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MultipleStructuredData } from "@/components/seo/structured-data";
-import { ADDON_PACKS, HSEQ_CORE, UK_VAT_PERCENT } from "@/lib/billing-catalog";
+import { HSEQ_CORE, UK_VAT_PERCENT } from "@/lib/billing-catalog";
 import { formatGbp } from "@/lib/homepage-content";
 import {
   getBreadcrumbSchema,
@@ -29,12 +29,10 @@ import {
   SITE_CONFIG,
 } from "@/lib/seo-config";
 
-const coshhPack = ADDON_PACKS.find((p) => p.id === "coshh")!;
-
 const PAGE_TITLE =
   "COSHH Assessment Software — Hazardous Substances | HSEQ Nova";
 const PAGE_DESCRIPTION =
-  "Carry out COSHH assessments, manage safety data sheets and keep health records for 40 years. COSHH add-on for HSEQ Nova at £19/month — built for the Control of Substances Hazardous to Health Regulations 2002.";
+  "Carry out COSHH assessments, manage safety data sheets and keep health records for 40 years. COSHH is included in HSEQ Nova at £29/month — built for the Control of Substances Hazardous to Health Regulations 2002.";
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -143,8 +141,8 @@ const FAQS = [
       "A safety data sheet is a document provided by the supplier of a chemical product. It contains 16 sections covering identification, hazards, composition, first aid, fire-fighting, handling, exposure controls, physical properties, stability, toxicology, ecology, disposal, transport, regulation and other information. The SDS is the starting point for any COSHH assessment.",
   },
   {
-    question: "What does the COSHH add-on cost?",
-    answer: `The COSHH add-on is ${formatGbp(coshhPack.monthlyPriceGbp)} per month excluding VAT, on top of HSEQ Nova Core at ${formatGbp(HSEQ_CORE.monthlyPriceGbp)} per month. Unlimited users are included in the Core price. The add-on covers COSHH assessments, the substance register, safety data sheet storage, the exposure register and health records with 40-year retention.`,
+    question: "What does COSHH cost?",
+    answer: `COSHH is included in HSEQ Nova at ${formatGbp(HSEQ_CORE.monthlyPriceGbp)} per month excluding VAT. There is no separate COSHH charge. The subscription covers COSHH assessments, the substance register, safety data sheet storage, the exposure register and health records with 40-year retention.`,
   },
 ] as const;
 
@@ -213,8 +211,7 @@ function Hero() {
       <div className="container relative mx-auto grid items-center gap-12 px-4 py-16 lg:grid-cols-[1.15fr_0.85fr] lg:py-24">
         <div>
           <p className="mb-5 inline-flex rounded-full border border-white/20 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-200">
-            Hazardous substances add-on · {formatGbp(coshhPack.monthlyPriceGbp)}
-            /month
+            Included · {formatGbp(HSEQ_CORE.monthlyPriceGbp)}/month for the whole system
           </p>
           <h1 className="font-display text-4xl font-medium tracking-tight text-balance sm:text-5xl lg:text-[3.4rem] lg:leading-[1.12]">
             COSHH assessments and health records in one system
@@ -457,16 +454,15 @@ function FinalCta() {
           <div>
             <div className="mb-4 flex items-center gap-2 text-sm font-medium text-emerald-200">
               <FlaskConical className="h-4 w-4" aria-hidden />
-              COSHH add-on · {formatGbp(coshhPack.monthlyPriceGbp)}/month
+              COSHH included · {formatGbp(HSEQ_CORE.monthlyPriceGbp)}/month
             </div>
             <h2 className="font-display text-3xl font-medium tracking-tight text-balance md:text-4xl">
               Get COSHH right — and keep the records for 40 years
             </h2>
             <p className="mt-4 max-w-xl text-white/75">
               Assessments, safety data sheets, exposure records and health
-              surveillance in one system. Add the COSHH pack to HSEQ Nova Core
-              for {formatGbp(coshhPack.monthlyPriceGbp)} per month excluding
-              VAT.
+              surveillance in one system. Included in HSEQ Nova at{" "}
+              {formatGbp(HSEQ_CORE.monthlyPriceGbp)} per month excluding VAT.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button

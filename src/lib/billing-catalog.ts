@@ -22,8 +22,9 @@ export function yearlyPriceGbp(monthlyPriceGbp: number): number {
 
 export const HSEQ_CORE = {
   id: "core",
-  name: "HSEQ Nova Core",
-  description: "Health and safety policy, accident book, RIDDOR triage, risk assessments, inspections, training and fire drills. Unlimited users.",
+  name: "HSEQ Nova",
+  description:
+    "The full HSEQ system for one company: policy, accident book, RIDDOR triage, risk assessments, RAMS, COSHH, CDM 2015, digital safety board, ISO 45001 and 9001, environment, inspections, training and fire drills. Unlimited users.",
   monthlyPriceGbp: 29,
   legalHook: "HSWA 1974; MHSWR 1999; RIDDOR 2013",
   stripePriceEnv: "STRIPE_PRICE_CORE_MONTHLY",
@@ -50,7 +51,7 @@ export const ADDON_PACKS: readonly AddonPack[] = [
     name: "RAMS",
     description: "Risk assessments and method statements that site teams can follow.",
     legalHook: "MHSWR 1999; CDM 2015",
-    monthlyPriceGbp: 15,
+    monthlyPriceGbp: 0,
     entitlementKey: "sja",
     moduleKeys: ["sja"],
     stripePriceEnv: "STRIPE_PRICE_RAMS_MONTHLY",
@@ -61,7 +62,7 @@ export const ADDON_PACKS: readonly AddonPack[] = [
     name: "COSHH",
     description: "COSHH assessments, register and health records kept for 40 years.",
     legalHook: "COSHH 2002",
-    monthlyPriceGbp: 19,
+    monthlyPriceGbp: 0,
     entitlementKey: "chemicals",
     moduleKeys: ["chemicals", "coshh", "exposureRegister"],
     stripePriceEnv: "STRIPE_PRICE_COSHH_MONTHLY",
@@ -72,7 +73,7 @@ export const ADDON_PACKS: readonly AddonPack[] = [
     name: "CDM 2015",
     description: "Client, principal designer and principal contractor duties, CPP, F10 and the health and safety file.",
     legalHook: "CDM 2015",
-    monthlyPriceGbp: 29,
+    monthlyPriceGbp: 0,
     entitlementKey: "constructionCompliance",
     moduleKeys: ["constructionCompliance", "cdm", "permitToWork"],
     stripePriceEnv: "STRIPE_PRICE_CDM_MONTHLY",
@@ -83,7 +84,7 @@ export const ADDON_PACKS: readonly AddonPack[] = [
     name: "Digital safety board",
     description: "Site induction, QR access and kiosk display for the site gate.",
     legalHook: "CDM 2015 site information",
-    monthlyPriceGbp: 30,
+    monthlyPriceGbp: 0,
     entitlementKey: "hmsTavle",
     moduleKeys: ["hmsTavle"],
     stripePriceEnv: "STRIPE_PRICE_TAVLE_MONTHLY",
@@ -95,7 +96,7 @@ export const ADDON_PACKS: readonly AddonPack[] = [
     description:
       "Turns HSEQ Nova into a guided occupational health and safety and quality management system: clause map, work guide, internal audits, management review and auditor evidence. Certification is granted by a UKAS body, not by the software.",
     legalHook: "ISO 45001:2018 / ISO 9001:2015 (optional)",
-    monthlyPriceGbp: 15,
+    monthlyPriceGbp: 0,
     entitlementKey: "iso",
     moduleKeys: ["iso", "audits"],
     stripePriceEnv: "STRIPE_PRICE_AUDITS_MONTHLY",
@@ -106,7 +107,7 @@ export const ADDON_PACKS: readonly AddonPack[] = [
     name: "Environment",
     description: "Environmental aspects and records. ISO 14001 if you want a certified EMS — not an HSWA duty.",
     legalHook: "ISO 14001 (optional)",
-    monthlyPriceGbp: 15,
+    monthlyPriceGbp: 0,
     entitlementKey: "environment",
     moduleKeys: ["environment"],
     stripePriceEnv: "STRIPE_PRICE_ENVIRONMENT_MONTHLY",
@@ -122,15 +123,13 @@ export function isAddonPackActive(enabledKeys: Iterable<string>, pack: AddonPack
   return tenantHasModule(enabledKeys, pack.entitlementKey);
 }
 
-export function sumActiveAddonPriceGbp(enabledKeys: Iterable<string>): number {
-  return ADDON_PACKS.filter((pack) => isAddonPackActive(enabledKeys, pack)).reduce(
-    (sum, pack) => sum + pack.monthlyPriceGbp,
-    0,
-  );
+/** Every feature pack is included in the £29 subscription. */
+export function sumActiveAddonPriceGbp(_enabledKeys?: Iterable<string>): number {
+  return 0;
 }
 
-export function monthlyTotalGbp(enabledKeys: Iterable<string>): number {
-  return HSEQ_CORE.monthlyPriceGbp + sumActiveAddonPriceGbp(enabledKeys);
+export function monthlyTotalGbp(_enabledKeys?: Iterable<string>): number {
+  return HSEQ_CORE.monthlyPriceGbp;
 }
 
 export function billedTotalGbp(enabledKeys: Iterable<string>, interval: BillingInterval): number {

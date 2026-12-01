@@ -34,10 +34,10 @@ import {
   calculateProgress,
   getProgressColor,
 } from "@/features/goals/schemas/goal.schema";
-import type { Goal } from "@prisma/client";
+import type { GoalRow } from "@/server/queries/goals.queries";
 
 interface GoalListProps {
-  goals: Goal[];
+  goals: GoalRow[];
 }
 
 export function GoalList({ goals }: GoalListProps) {

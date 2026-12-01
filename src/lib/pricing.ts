@@ -42,8 +42,8 @@ export interface PricingPlan {
  * 
  * Transparent prising. Ingen skjulte kostnader.
  * 
- * Prismodell: én pakke 12 mnd binding
- * - 12 mnd binding: 300 kr/mnd (3 600 kr/år)
+ * One package: £29 a month, or £313.20 a year with 10% off.
+ * Every feature is included.
  * 
  * HSEQ Nova advantages:
  * - Ingen oppstartskostnader: 0 kr (konkurrenter: 20.000-50.000 kr)
@@ -56,9 +56,9 @@ export const BINDING_PLANS: BindingPlan[] = [
   {
     period: "1year",
     name: "12 month contract",
-    description: "Core HSEQ for the company, unlimited users",
-    monthlyPrice: 0,
-    yearlyPrice: 0,
+    description: "The whole HSEQ system, unlimited users, every feature included",
+    monthlyPrice: 29,
+    yearlyPrice: 313.2,
     popular: true,
   },
 ];
@@ -92,8 +92,8 @@ export const PRICING_PLANS: PricingPlan[] = [
     employeeRange: "All company sizes",
     minEmployees: 1,
     maxEmployees: null,
-    yearlyPrice: 3600,
-    monthlyPrice: 300,
+    yearlyPrice: 313.2,
+    monthlyPrice: 29,
     features: INCLUDED_FEATURES,
     popularFeatures: [
       "Digital signature",
@@ -107,8 +107,8 @@ export const PRICING_PLANS: PricingPlan[] = [
     employeeRange: "All company sizes",
     minEmployees: 1,
     maxEmployees: null,
-    yearlyPrice: 3600,
-    monthlyPrice: 300,
+    yearlyPrice: 313.2,
+    monthlyPrice: 29,
     features: INCLUDED_FEATURES,
     popularFeatures: [
       "Automatic alerts",
@@ -122,8 +122,8 @@ export const PRICING_PLANS: PricingPlan[] = [
     employeeRange: "All company sizes",
     minEmployees: 1,
     maxEmployees: null,
-    yearlyPrice: 3600,
-    monthlyPrice: 300,
+    yearlyPrice: 313.2,
+    monthlyPrice: 29,
     features: INCLUDED_FEATURES,
     popularFeatures: [
       "Unlimited users",

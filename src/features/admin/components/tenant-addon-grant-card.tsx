@@ -47,10 +47,6 @@ function statusBadge(status: TenantPackEntitlement["status"]) {
   return <Badge variant="outline">Off</Badge>;
 }
 
-function formatMoneyGbp(amount: number): string {
-  return new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }).format(amount);
-}
-
 export function TenantAddonGrantCard({
   tenantId,
   hasStripeSubscription,
@@ -104,11 +100,11 @@ export function TenantAddonGrantCard({
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Package className="h-4 w-4" />
-          Add-on packs
+          Included features
         </CardTitle>
         <CardDescription>
-          Grant RAMS, COSHH, CDM and other packs. A trial uses the card or Direct Debit on file;
-          Stripe starts charging when the trial ends.
+          RAMS, COSHH, CDM and the other features are included in the £29 subscription. Turning a
+          pack on does not add a Stripe charge.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -125,7 +121,7 @@ export function TenantAddonGrantCard({
               <div>
                 <p className="font-medium">{row.name}</p>
                 <p className="text-sm text-muted-foreground">
-                  {formatMoneyGbp(row.monthlyPriceGbp)}/month
+                  Included in £29/month
                   {row.status === "TRIAL" && row.endsAt
                     ? ` · trial until ${new Date(row.endsAt).toLocaleDateString("en-GB")}`
                     : null}
@@ -164,7 +160,7 @@ export function TenantAddonGrantCard({
               <SelectContent>
                 {ADDON_PACKS.map((pack) => (
                   <SelectItem key={pack.id} value={pack.id}>
-                    {pack.name} · {formatMoneyGbp(pack.monthlyPriceGbp)}/month
+                    {pack.name} · included
                   </SelectItem>
                 ))}
               </SelectContent>

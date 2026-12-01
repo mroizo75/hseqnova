@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MultipleStructuredData } from "@/components/seo/structured-data";
-import { ADDON_PACKS, HSEQ_CORE, UK_VAT_PERCENT } from "@/lib/billing-catalog";
+import { HSEQ_CORE, UK_VAT_PERCENT } from "@/lib/billing-catalog";
 import { formatGbp } from "@/lib/homepage-content";
 import {
   getBreadcrumbSchema,
@@ -28,12 +28,10 @@ import {
   SITE_CONFIG,
 } from "@/lib/seo-config";
 
-const ramsPack = ADDON_PACKS.find((p) => p.id === "rams")!;
-
 const PAGE_TITLE =
   "RAMS Software — Risk Assessments and Method Statements | HSEQ Nova";
 const PAGE_DESCRIPTION =
-  "Create task-level risk assessments and method statements linked to live projects. RAMS add-on for HSEQ Nova at £15/month — built for MHSWR 1999 and CDM 2015 construction duties.";
+  "Create task-level risk assessments and method statements linked to live projects. RAMS is included in HSEQ Nova at £29/month — built for MHSWR 1999 and CDM 2015 construction duties.";
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -93,7 +91,7 @@ const FEATURES = [
   {
     icon: Link2,
     title: "Works with CDM 2015",
-    text: "When the CDM add-on is also active, RAMS link to CDM duty holders, the construction phase plan and the health and safety file. Two packs, one joined-up record.",
+    text: "RAMS link to CDM duty holders, the construction phase plan and the health and safety file. They are in the same subscription.",
   },
 ] as const;
 
@@ -133,7 +131,7 @@ const FAQS = [
   },
   {
     question: "Can I use RAMS without the CDM add-on?",
-    answer: `Yes. The RAMS add-on at ${formatGbp(ramsPack.monthlyPriceGbp)} per month works independently. It covers task-level risk assessments and method statements. If you also need CDM duty holder tracking, the construction phase plan and the health and safety file, add the CDM pack as well — the two work together.`,
+    answer: `Yes. RAMS is included in the ${formatGbp(HSEQ_CORE.monthlyPriceGbp)} subscription and covers task-level risk assessments and method statements. CDM duty holder tracking, the construction phase plan and the health and safety file are included in the same price.`,
   },
   {
     question: "How does HSEQ Nova differ from a Word template?",
@@ -141,8 +139,8 @@ const FAQS = [
       "A Word file is a snapshot. Once it is saved, it does not change when conditions on site change. HSEQ Nova keeps the RAMS as a live record: update a control, add a hazard, record a near miss against it, and the history is kept. Worker sign-off is timestamped and stored in the same system.",
   },
   {
-    question: "What does the RAMS add-on cost?",
-    answer: `The RAMS add-on is ${formatGbp(ramsPack.monthlyPriceGbp)} per month excluding VAT, on top of HSEQ Nova Core at ${formatGbp(HSEQ_CORE.monthlyPriceGbp)} per month. Unlimited users are included in the Core price — there is no per-seat charge for RAMS.`,
+    question: "What does RAMS cost?",
+    answer: `RAMS is included in HSEQ Nova at ${formatGbp(HSEQ_CORE.monthlyPriceGbp)} per month excluding VAT. There is no separate RAMS charge and no per-seat charge.`,
   },
 ] as const;
 
@@ -211,7 +209,7 @@ function Hero() {
       <div className="container relative mx-auto grid items-center gap-12 px-4 py-16 lg:grid-cols-[1.15fr_0.85fr] lg:py-24">
         <div>
           <p className="mb-5 inline-flex rounded-full border border-white/20 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-200">
-            Construction add-on · {formatGbp(ramsPack.monthlyPriceGbp)}/month
+            Included · {formatGbp(HSEQ_CORE.monthlyPriceGbp)}/month for the whole system
           </p>
           <h1 className="font-display text-4xl font-medium tracking-tight text-balance sm:text-5xl lg:text-[3.4rem] lg:leading-[1.12]">
             RAMS that live with the work, not in a folder
@@ -450,7 +448,7 @@ function FinalCta() {
           <div>
             <div className="mb-4 flex items-center gap-2 text-sm font-medium text-emerald-200">
               <HardHat className="h-4 w-4" aria-hidden />
-              RAMS add-on · {formatGbp(ramsPack.monthlyPriceGbp)}/month
+              RAMS included · {formatGbp(HSEQ_CORE.monthlyPriceGbp)}/month
             </div>
             <h2 className="font-display text-3xl font-medium tracking-tight text-balance md:text-4xl">
               Move RAMS out of the shared drive
@@ -458,8 +456,8 @@ function FinalCta() {
             <p className="mt-4 max-w-xl text-white/75">
               Task-level risk assessments and method statements that live with
               the project, update when conditions change, and record who was
-              briefed. Add the RAMS pack to HSEQ Nova Core for{" "}
-              {formatGbp(ramsPack.monthlyPriceGbp)} per month excluding VAT.
+              briefed. Included in HSEQ Nova at {formatGbp(HSEQ_CORE.monthlyPriceGbp)} per
+              month excluding VAT.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button

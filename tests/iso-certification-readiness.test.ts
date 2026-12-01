@@ -12,6 +12,7 @@ import {
   resolveScopedTenantId,
 } from "../src/lib/external-competent-person";
 import { hasIso93Input } from "../src/features/iso/lib/iso-93";
+import { planExternalCompetentAppointment } from "../src/lib/competent-person-uk";
 
 function livingSnapshot(): IsoEvidenceSnapshot {
   return {
@@ -139,6 +140,32 @@ describe("ISO certification readiness", () => {
     if (!denied.ok) {
       assert.equal(denied.status, 403);
       assert.equal(denied.error, EXTERNAL_CP_INVITE_DENIED);
+    }
+  });
+
+  it("lets an authorised person be appointed at another company without dropping the others", () => {
+    const refused = planExternalCompetentAppointment({
+      canBeExternalCompetentPerson: false,
+      alreadyMember: false,
+      existingNodeId: null,
+    });
+    assert.equal(refused.ok, false);
+    const first = planExternalCompetentAppointment({
+      canBeExternalCompetentPerson: true,
+      alreadyMember: false,
+      existingNodeId: null,
+    });
+    assert.equal(first.ok, true);
+    if (first.ok) assert.equal(first.createMembership, true);
+    const again = planExternalCompetentAppointment({
+      canBeExternalCompetentPerson: true,
+      alreadyMember: true,
+      existingNodeId: "node-1",
+    });
+    assert.equal(again.ok, true);
+    if (again.ok) {
+      assert.equal(again.createMembership, false);
+      assert.equal(again.nodeId, "node-1");
     }
   });
 

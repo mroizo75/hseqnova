@@ -31,6 +31,7 @@ yarn-error.log*
 
 # local env files
 .env
+env
 .env*.local
 .env.local
 .env.development.local
@@ -50,7 +51,7 @@ next-env.d.ts
 # markdown documentation
 /markdown/
 
-# scripts (internal testing and utilities)
+# Local scripts, demo seed and test passwords. Never publish.
 /scripts/
 
 # documentation (should not be committed)

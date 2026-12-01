@@ -13,12 +13,12 @@ export const HOME_FAQS = [
   },
   {
     question: "How much does HSEQ Nova cost?",
-    answer: `HSEQ Nova Core is ${formatGbp(HSEQ_CORE.monthlyPriceGbp)} per month excluding VAT, or ${formatGbp(yearlyPriceGbp(HSEQ_CORE.monthlyPriceGbp))} per year with ${ANNUAL_DISCOUNT_PERCENT}% off, billed per company with unlimited users. RAMS, COSHH, CDM 2015, the digital safety board, ISO 45001 & 9001 and environment are optional add-ons. The supplier is in Norway: Stripe Tax applies reverse charge for UK VAT-registered customers, so UK VAT is not added to the card payment.`,
+    answer: `HSEQ Nova is ${formatGbp(HSEQ_CORE.monthlyPriceGbp)} per month excluding VAT, or ${formatGbp(yearlyPriceGbp(HSEQ_CORE.monthlyPriceGbp))} per year with ${ANNUAL_DISCOUNT_PERCENT}% off, billed per company with unlimited users. That price includes every feature: RAMS, COSHH, CDM 2015, the digital safety board, ISO 45001 and 9001, and environment. The supplier is in Norway: Stripe Tax applies reverse charge for UK VAT-registered customers, so UK VAT is not added to the card payment.`,
   },
   {
-    question: "What is included in HSEQ Nova Core?",
+    question: "What is included in HSEQ Nova?",
     answer:
-      "Core includes a living health and safety policy (statement, organisation and arrangements), a digital accident book with RIDDOR triage, risk assessments, documents, workplace inspections, fire drills, training, actions and an organisation chart. Unlimited people in the company can log in.",
+      "The £29 subscription includes a living health and safety policy, a digital accident book with RIDDOR triage, risk assessments, RAMS, COSHH, CDM 2015, the digital safety board, ISO 45001 and 9001, environment, documents, workplace inspections, fire drills, training, actions and an organisation chart. Unlimited people in the company can log in.",
   },
   {
     question: "Does HSEQ Nova include a digital accident book and RIDDOR?",
@@ -28,7 +28,7 @@ export const HOME_FAQS = [
   {
     question: "Do I need RAMS, COSHH or CDM 2015?",
     answer:
-      "Only if the work needs them. RAMS is for task-level risk assessments and method statements. COSHH is for hazardous substances and health records. CDM 2015 is for construction duty holders, the construction phase plan, F10 and the health and safety file. Switch a pack on when a site or contract asks for it.",
+      "They are already included. RAMS covers task-level risk assessments and method statements. COSHH covers hazardous substances and health records. CDM 2015 covers construction duty holders, the construction phase plan, F10 and the health and safety file. Use the parts the work needs. The price does not change.",
   },
   {
     question: "Is HSEQ Nova a consultancy or a competent person?",
@@ -99,17 +99,17 @@ export function getHomePageJsonLd(): Array<Record<string, unknown>> {
         "Workplace inspections",
         "Fire drills",
         "Training records",
-        "RAMS add-on",
-        "COSHH add-on",
-        "CDM 2015 add-on",
-        "Digital safety board add-on",
+        "RAMS",
+        "COSHH",
+        "CDM 2015",
+        "Digital safety board",
       ],
       offers: {
         "@type": "AggregateOffer",
         priceCurrency: "GBP",
         lowPrice: String(HSEQ_CORE.monthlyPriceGbp),
-        highPrice: String(HSEQ_CORE.monthlyPriceGbp + ADDON_PACKS.reduce((sum, pack) => sum + pack.monthlyPriceGbp, 0)),
-        offerCount: 1 + ADDON_PACKS.length,
+        highPrice: String(HSEQ_CORE.monthlyPriceGbp),
+        offerCount: 1,
         url: coreUrl,
       },
     },
@@ -139,13 +139,13 @@ export function getHomePageJsonLd(): Array<Record<string, unknown>> {
     {
       "@context": "https://schema.org",
       "@type": "ItemList",
-      name: "HSEQ Nova add-ons",
+      name: "HSEQ Nova included features",
       itemListElement: ADDON_PACKS.map((pack, index) => ({
         "@type": "Offer",
         position: index + 1,
         name: pack.name,
         url: `${SITE_CONFIG.url}${ADDON_SCHEMA_URL[pack.id] ?? "/pricing"}`,
-        price: String(pack.monthlyPriceGbp),
+        price: String(HSEQ_CORE.monthlyPriceGbp),
         priceCurrency: "GBP",
         availability: "https://schema.org/InStock",
         itemOffered: {

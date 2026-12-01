@@ -39,7 +39,7 @@ export default function PricingPage() {
     <div className="container mx-auto max-w-3xl px-4 py-16">
       <h1 className="mb-4 text-4xl font-bold">Pricing</h1>
       <p className="mb-8 text-muted-foreground">
-        One price per company, unlimited users. Core HSEQ is always included. Add-ons are optional.
+        One price per company, unlimited users, every feature included.
         Pay monthly, or yearly with {ANNUAL_DISCOUNT_PERCENT}% off. Self-serve checkout is card or Bacs Direct Debit.
         Invoice (Net 30) is available if you ask us. {VAT_REVERSE_CHARGE_NOTE}
       </p>
@@ -58,6 +58,8 @@ export default function PricingPage() {
           <li>Digital accident book and RIDDOR triage</li>
           <li>Risk assessments, procedures, inspections</li>
           <li>Training, fire drills, annual H&amp;S plan</li>
+          <li>RAMS, COSHH, CDM 2015 and the digital safety board</li>
+          <li>ISO 45001 and 9001, plus environment</li>
         </ul>
         <div className="flex flex-col gap-3 sm:flex-row">
           <Button asChild>
@@ -68,15 +70,13 @@ export default function PricingPage() {
           </Button>
         </div>
       </div>
-      <h2 className="mb-3 text-lg font-semibold">Add-ons</h2>
+      <h2 className="mb-3 text-lg font-semibold">Included</h2>
       <ul className="mb-8 space-y-3">
         {ADDON_PACKS.map((pack) => (
           <li key={pack.id} className="rounded-lg border p-4">
             <div className="flex items-baseline justify-between gap-3">
               <p className="font-medium">{pack.name}</p>
-              <p className="text-sm tabular-nums">
-                {formatGbp(pack.monthlyPriceGbp)}/mo · {formatGbp(yearlyPriceGbp(pack.monthlyPriceGbp))}/yr
-              </p>
+              <p className="text-sm">Included</p>
             </div>
             <p className="text-sm text-muted-foreground">{pack.description}</p>
           </li>

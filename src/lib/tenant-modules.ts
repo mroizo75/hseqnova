@@ -80,6 +80,11 @@ export function isCoreModule(moduleKey: string): boolean {
   return CORE_SET.has(moduleKey);
 }
 
+/** £29 includes every feature pack, so access is not sold module by module. */
+export function withIncludedModules(enabledKeys: Iterable<string>): string[] {
+  return [...new Set([...enabledKeys, ...ADDON_MODULE_KEYS])];
+}
+
 export function tenantHasModule(
   enabledKeys: Iterable<string>,
   moduleKey: string,

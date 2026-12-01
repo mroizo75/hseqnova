@@ -428,7 +428,7 @@ function FeaturesSection() {
                 />
                 {"addon" in feature && feature.addon ? (
                   <span className="absolute left-3 top-3 bg-[hsl(var(--home-ink))] px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-white">
-                    Add-on
+                    Included
                   </span>
                 ) : null}
               </div>
@@ -456,14 +456,14 @@ function AddonFeaturesSection() {
     <section className="container mx-auto px-4 py-20 lg:py-24">
       <div className="mb-12 max-w-2xl">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-800">
-          Industry add-ons
+          Included
         </p>
         <h2 className="mt-3 font-display text-3xl font-medium tracking-tight md:text-4xl">
-          Add a module when the work asks for it
+          RAMS, COSHH, CDM and the site board are in the price
         </h2>
         <p className="mt-4 text-[hsl(var(--home-ink)/0.72)]">
-          Not every company needs RAMS or COSHH. Switch an add-on on when a contract, a
-          substance or a site brings the duty into scope.
+          £29 a month includes the features a contract, a substance or a site may ask for.
+          Use the ones the work needs.
         </p>
       </div>
       <div className="grid gap-6 md:grid-cols-2">
@@ -482,7 +482,7 @@ function AddonFeaturesSection() {
                 sizes="(max-width: 768px) 100vw, 50vw"
               />
               <span className="absolute left-3 top-3 bg-[hsl(var(--home-ink))] px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-white">
-                Add-on
+                Included
               </span>
             </div>
             <div className="p-6">
@@ -539,8 +539,7 @@ function PricingSection() {
               Or {formatGbp(yearlyPriceGbp(HSEQ_CORE.monthlyPriceGbp))}/year with {ANNUAL_DISCOUNT_PERCENT}% off.
             </p>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-[hsl(var(--home-ink)/0.7)]">
-              One price for the whole company. Unlimited users. Core covers the duties most
-              UK employers run every week.
+              One price for the whole company. Unlimited users. Every feature is included.
             </p>
             <ul className="mt-8 space-y-3 text-sm">
               {[
@@ -548,6 +547,8 @@ function PricingSection() {
                 "Digital accident book and RIDDOR triage",
                 "Risk assessments, documents and actions",
                 "Workplace inspections, training and fire drills",
+                "RAMS, COSHH, CDM 2015 and the digital safety board",
+                "ISO 45001, ISO 9001 and environment",
                 "Organisation chart",
                 "Reverse-charge VAT invoice (Norwegian supplier)",
               ].map((item) => (
@@ -566,11 +567,11 @@ function PricingSection() {
           </div>
           <div>
             <h3 className="font-display text-2xl font-medium tracking-tight">
-              Add the packs your sites need
+              Included in the £29
             </h3>
             <p className="mt-2 text-sm text-[hsl(var(--home-ink)/0.7)]">
-              Keep Core lean. Switch a pack on when a contract, a substance or a site asks
-              for it.
+              These are part of the subscription. There is no extra charge when a site or a
+              substance needs them.
             </p>
             <ul className="mt-6 divide-y divide-[hsl(var(--home-rule))] border-y border-[hsl(var(--home-rule))]">
               {ADDON_PACKS.map((pack) => (
@@ -585,9 +586,7 @@ function PricingSection() {
                         {pack.description}
                       </span>
                     </span>
-                    <span className="shrink-0 text-sm font-semibold tabular-nums">
-                      {formatGbp(pack.monthlyPriceGbp)}/mo
-                    </span>
+                    <span className="shrink-0 text-sm font-semibold">Included</span>
                   </Link>
                 </li>
               ))}
@@ -688,8 +687,8 @@ function FinalCta() {
               Put the accident book, the policy and the site board in one place
             </h2>
             <p className="mt-4 max-w-xl text-white/75">
-              Start with Core at {formatGbp(HSEQ_CORE.monthlyPriceGbp)} a month. Add RAMS,
-              COSHH or the digital safety board when a contract or a site asks for them.
+              {formatGbp(HSEQ_CORE.monthlyPriceGbp)} a month for the whole system, including RAMS,
+              COSHH, CDM and the digital safety board.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button

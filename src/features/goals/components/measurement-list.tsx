@@ -12,10 +12,10 @@ import {
   getMeasurementTypeLabel,
   getMeasurementTypeColor,
 } from "@/features/goals/schemas/goal.schema";
-import type { KpiMeasurement } from "@prisma/client";
+import type { GoalMeasurementRow } from "@/server/queries/goals.queries";
 
 interface MeasurementListProps {
-  measurements: KpiMeasurement[];
+  measurements: GoalMeasurementRow[];
   unit?: string | null;
 }
 

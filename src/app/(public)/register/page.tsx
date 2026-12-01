@@ -5,6 +5,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { getAdminDb } from "@/lib/supabase/admin";
 import { RegisterForm } from "@/features/signup/components/register-form";
+import { ADDON_PACKS, HSEQ_CORE, yearlyPriceGbp } from "@/lib/billing-catalog";
 import { resolveTenantProductAccess } from "@/server/queries/billing.queries";
 import {
   getCanonicalUrl,
@@ -15,7 +16,7 @@ import {
 
 const pageTitle = "Start your subscription | HSEQ Nova";
 const pageDescription =
-  "Subscribe to HSEQ Nova Core and optional add-ons. Pay by card or Bacs Direct Debit.";
+  "Subscribe to HSEQ Nova for £29 a month. Every feature is included. Pay by card or Bacs Direct Debit.";
 
 export const metadata: Metadata = {
   title: pageTitle,
@@ -66,9 +67,19 @@ export default async function RegisterPage({
       <h1 className="mb-2 text-3xl font-bold">
         {mode === "pay" ? "Complete your subscription" : "Start HSEQ Nova"}
       </h1>
-      <p className="mb-8 text-muted-foreground">
-        HSEQ Nova Core is £29 / month ex VAT, unlimited users. Pay yearly and save 10%. Choose add-ons if you need them, then pay on Stripe.
+      <p className="mb-4 text-muted-foreground">
+        £{HSEQ_CORE.monthlyPriceGbp} a month excluding VAT, or £{yearlyPriceGbp(HSEQ_CORE.monthlyPriceGbp)} a year.
+        Unlimited users. One price for the whole system.
       </p>
+      <ul className="mb-8 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+        <li>Living health and safety policy, accident book and RIDDOR triage</li>
+        <li>Risk assessments, documents, inspections, training and fire drills</li>
+        {ADDON_PACKS.map((pack) => (
+          <li key={pack.id}>
+            {pack.name}: {pack.description}
+          </li>
+        ))}
+      </ul>
       <RegisterForm
         mode={mode}
         cancelled={params.cancelled === "1"}

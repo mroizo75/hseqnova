@@ -32,7 +32,7 @@ import {
 
 const PAGE_TITLE = "Health and Safety Software for UK Employers | HSEQ Nova";
 const PAGE_DESCRIPTION =
-  "HSEQ software built around UK duties: HSWA, MHSWR, RIDDOR, COSHH, CDM 2015 and the Fire Safety Order. Modular — Core for every employer, add-ons for construction, chemicals and site boards. From £29/month.";
+  "HSEQ software built around UK duties: HSWA, MHSWR, RIDDOR, COSHH, CDM 2015 and the Fire Safety Order. £29 a month includes every feature, with unlimited users.";
 const PAGE_PATH = "/health-safety-software";
 const PAGE_KEYWORDS =
   "health and safety software UK, HSEQ software, H&S software for employers, HSWA software, RIDDOR software, CHAS evidence, Constructionline, SSIP, SafeContractor, ISO 45001 software";
@@ -94,19 +94,19 @@ const DUTY_MAP = [
     law: "COSHH 2002",
     duty: "Assess and control exposure to hazardous substances",
     feature: "COSHH assessments, register and health records (40 yr)",
-    module: "COSHH add-on",
+    module: "Included",
   },
   {
     law: "CDM 2015",
     duty: "Client, PD, PC duties; CPP; F10; H&S file",
     feature: "Duty holder roles, construction phase plan, F10, H&S file",
-    module: "CDM add-on",
+    module: "Included",
   },
   {
     law: "CDM 2015 site info",
     duty: "Site rules, induction, emergency procedures at the gate",
     feature: "Digital safety board with kiosk and QR access",
-    module: "Safety board add-on",
+    module: "Included",
   },
 ] as const;
 
@@ -114,7 +114,7 @@ const SECTORS = [
   {
     icon: HardHat,
     title: "Construction",
-    text: "Core for every site, CDM add-on for duty holders, RAMS for task-level assessments, and the digital safety board at the gate. Evidence for CHAS, Constructionline and SafeContractor.",
+    text: "Duty holders, RAMS, the construction phase plan and the digital safety board are included. Evidence for CHAS, Constructionline and SafeContractor.",
   },
   {
     icon: Factory,
@@ -168,7 +168,7 @@ const FAQS = [
   {
     question: "What UK laws does HSEQ Nova cover?",
     answer:
-      "Core covers the duties most employers share: HSWA 1974 (written policy), MHSWR 1999 (risk assessments, competent person), RIDDOR 2013 (accident book and reportable events), the Fire Safety Order 2005 (fire drills) and HSWA s.2(2)(c) (training). Add-ons cover COSHH 2002 (hazardous substances) and CDM 2015 (construction duty holders).",
+      "The £29 subscription covers the duties most employers share: HSWA 1974 (written policy), MHSWR 1999 (risk assessments, competent person), RIDDOR 2013 (accident book and reportable events), the Fire Safety Order 2005 (fire drills), HSWA s.2(2)(c) (training), COSHH 2002 and CDM 2015.",
   },
   {
     question: "Is HSEQ Nova consultancy or a competent person?",
@@ -181,23 +181,23 @@ const FAQS = [
       "SSIP assessors look for evidence: a signed policy, current risk assessments, training records, inspection history and an accident book. HSEQ Nova keeps all of that in one system. You can share a link or export a PDF for each evidence point, instead of rebuilding a file from scattered documents.",
   },
   {
-    question: "Do I need every add-on?",
+    question: "Do I need to buy extra modules?",
     answer:
-      "No. Core handles the duties every employer has. Switch on RAMS when a site needs method statements. Switch on COSHH when the work involves hazardous substances. Switch on CDM when you take on a duty holder role. Switch on the safety board when you need a display at the gate. You only pay for what the work requires.",
+      "No. RAMS, COSHH, CDM and the safety board are included. Use the parts the work needs. The price stays £29 a month.",
   },
   {
     question: "How much does HSEQ Nova cost?",
-    answer: `Core is ${formatGbp(HSEQ_CORE.monthlyPriceGbp)} per month excluding ${UK_VAT_PERCENT}% VAT, per company, with unlimited users. Add-ons range from ${formatGbp(15)} to ${formatGbp(30)} per month. There is no per-seat charge, so every supervisor, first aider and director can log in without affecting the price.`,
+    answer: `HSEQ Nova is ${formatGbp(HSEQ_CORE.monthlyPriceGbp)} per month excluding ${UK_VAT_PERCENT}% VAT, per company, with unlimited users and every feature included. There is no per-seat charge, so every supervisor, first aider and director can log in without affecting the price.`,
   },
   {
     question: "Can I use HSEQ Nova for ISO 45001?",
     answer:
-      "HSEQ Nova Core covers the legal duties. Switch on the ISO 45001 & 9001 add-on to turn the same records into a guided management system with a work guide, clause map, internal audits, management review and an auditor pack. Certification is granted by a UKAS-accredited body, not by the software.",
+      "The subscription covers the legal duties and the ISO 45001 and 9001 work guide, clause map, internal audits, management review and auditor pack. Certification is granted by a UKAS-accredited body, not by the software.",
   },
   {
     question: "What industries is HSEQ Nova suitable for?",
     answer:
-      "Any UK employer with health and safety duties — which is every employer. Core is industry-neutral. The add-ons tailor the system for construction (CDM, RAMS, safety board), chemical users (COSHH) and companies pursuing ISO 45001, 9001 or 14001 (ISO pack, environment).",
+      "Any UK employer with health and safety duties — which is every employer. Construction (CDM, RAMS, safety board), chemical users (COSHH) and companies pursuing ISO 45001, 9001 or 14001 use the same subscription.",
   },
 ] as const;
 
@@ -224,11 +224,8 @@ function getJsonLd() {
         "@type": "AggregateOffer",
         priceCurrency: "GBP",
         lowPrice: String(HSEQ_CORE.monthlyPriceGbp),
-        highPrice: String(
-          HSEQ_CORE.monthlyPriceGbp +
-            ADDON_PACKS.reduce((sum, p) => sum + p.monthlyPriceGbp, 0)
-        ),
-        offerCount: 1 + ADDON_PACKS.length,
+        highPrice: String(HSEQ_CORE.monthlyPriceGbp),
+        offerCount: 1,
       },
     },
     {
@@ -330,7 +327,7 @@ function Hero() {
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-5">
               <p className="text-sm font-medium">One system for the duties you already have</p>
               <p className="text-xs text-white/75">
-                Policy, accident book, inspections, training and fire drills — then add-ons when needed.
+                Policy, accident book, inspections, training, RAMS, COSHH and CDM in one price.
               </p>
             </div>
           </div>
@@ -419,12 +416,11 @@ function ModularSection() {
             Modular by design
           </p>
           <h2 className="mt-3 font-display text-3xl font-medium tracking-tight md:text-4xl">
-            Core for every employer — add-ons when the work requires them
+            £29 includes the work the site asks for
           </h2>
           <p className="mt-4 text-white/75">
-            Every UK employer has duties under HSWA. Not every employer needs COSHH
-            assessments or a construction phase plan. HSEQ Nova keeps Core lean and
-            adds industry packs only when the work asks for them.
+            Every UK employer has duties under HSWA. COSHH assessments and a construction
+            phase plan are in the same subscription when the work needs them.
           </p>
         </div>
         <div className="mx-auto max-w-3xl">
@@ -447,9 +443,7 @@ function ModularSection() {
                       {pack.description}
                     </span>
                   </span>
-                  <span className="shrink-0 text-sm font-semibold tabular-nums">
-                    {formatGbp(pack.monthlyPriceGbp)}/mo
-                  </span>
+                  <span className="shrink-0 text-sm font-semibold">Included</span>
                 </Link>
               </li>
             ))}
@@ -471,9 +465,8 @@ function SectorsSection() {
           From a five-person trade firm to a multi-site contractor
         </h2>
         <p className="mt-4 text-base leading-relaxed text-[hsl(var(--home-ink)/0.72)]">
-          Core is the same for every employer. The add-ons tailor the system to the
-          industry. The price is per company, so a 200-person firm pays the same as a
-          five-person one.
+          The same system covers every employer. The price is per company, so a
+          200-person firm pays the same £29 as a five-person one.
         </p>
       </div>
       <div className="mx-auto mt-12 grid max-w-5xl gap-8 sm:grid-cols-2 lg:grid-cols-3">

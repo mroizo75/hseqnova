@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { isCoreModule, tenantHasModule } from "../src/lib/tenant-modules";
+import { isCoreModule, tenantHasModule, withIncludedModules } from "../src/lib/tenant-modules";
 import { DASHBOARD_NAV_CONFIG, UK_EXCLUDED_NAV_HREFS, CORE_HSEQ_NAV_HREFS } from "../src/lib/dashboard-nav-config";
 
 describe("tenant modules", () => {
@@ -27,6 +27,9 @@ describe("tenant modules", () => {
     assert.equal(tenantHasModule(["audits"], "iso"), true);
     assert.equal(tenantHasModule(["iso"], "audits"), true);
     assert.equal(tenantHasModule([], "iso"), false);
+    assert.equal(withIncludedModules([]).includes("sja"), true);
+    assert.equal(withIncludedModules([]).includes("chemicals"), true);
+    assert.equal(withIncludedModules([]).includes("hmsTavle"), true);
   });
 });
 

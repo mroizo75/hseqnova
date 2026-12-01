@@ -10,10 +10,10 @@ import {
   getStatusLabel,
   getStatusColor,
 } from "@/features/goals/schemas/goal.schema";
-import type { Goal } from "@prisma/client";
+import type { GoalRow } from "@/server/queries/goals.queries";
 
 interface GoalProgressCardProps {
-  goal: Goal;
+  goal: GoalRow;
 }
 
 export function GoalProgressCard({ goal }: GoalProgressCardProps) {

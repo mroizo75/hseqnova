@@ -8,8 +8,7 @@ import { requirePlatformStaff } from "@/lib/require-platform-staff";
 import { canSeeOrganisations } from "@/lib/platform-access";
 import { getAdminDb } from "@/lib/supabase/admin";
 import { createId } from "@/lib/ids";
-import { ADDON_PACKS, getAddonPack } from "@/lib/billing-catalog";
-import { parseSignupAddonIds } from "@/lib/signup-checkout";
+import { ADDON_PACKS } from "@/lib/billing-catalog";
 import { DEMO_DURATION_DAYS, DEMO_REGISTRATION_TYPE, demoEndsAt } from "@/lib/demo-access";
 import { normalizeIndustryValue } from "@/lib/industry-packages";
 import { activateAddonPackForTenant } from "@/server/queries/billing.queries";
@@ -68,12 +67,7 @@ export async function createDemoOrganisation(input: z.infer<typeof createDemoSch
     }
 
     const validated = createDemoSchema.parse(input);
-    const addonIds = parseSignupAddonIds(validated.addonIds);
-    for (const packId of addonIds) {
-      if (!getAddonPack(packId)) {
-        return { success: false as const, error: "Unknown add-on pack" };
-      }
-    }
+    const addonIds = ADDON_PACKS.map((pack) => pack.id);
 
     const db = getAdminDb();
     const now = nowIso();

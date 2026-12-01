@@ -12,9 +12,16 @@ type CourseOption = { key: string; title: string };
 export function TrainingEnquiryForm({
   courses,
   initialCourseKey,
+  defaults,
 }: {
   courses: CourseOption[];
   initialCourseKey: string;
+  defaults?: {
+    companyName?: string;
+    contactName?: string;
+    contactEmail?: string;
+    contactPhone?: string;
+  };
 }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -77,19 +84,19 @@ export function TrainingEnquiryForm({
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="space-y-2 sm:col-span-2">
           <Label htmlFor="companyName">Company</Label>
-          <Input id="companyName" name="companyName" required autoComplete="organization" placeholder="Acme Ltd" />
+          <Input id="companyName" name="companyName" required autoComplete="organization" placeholder="Acme Ltd" defaultValue={defaults?.companyName} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="contactName">Your name</Label>
-          <Input id="contactName" name="contactName" required autoComplete="name" />
+          <Input id="contactName" name="contactName" required autoComplete="name" defaultValue={defaults?.contactName} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="contactEmail">Email</Label>
-          <Input id="contactEmail" name="contactEmail" type="email" required autoComplete="email" />
+          <Input id="contactEmail" name="contactEmail" type="email" required autoComplete="email" defaultValue={defaults?.contactEmail} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="contactPhone">Phone</Label>
-          <Input id="contactPhone" name="contactPhone" type="tel" autoComplete="tel" />
+          <Input id="contactPhone" name="contactPhone" type="tel" autoComplete="tel" defaultValue={defaults?.contactPhone} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="delegateCount">Number of people</Label>

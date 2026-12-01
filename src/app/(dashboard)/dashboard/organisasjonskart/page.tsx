@@ -2,7 +2,9 @@ import { getCurrentUser } from "@/lib/server-action";
 import { redirect } from "next/navigation";
 import { getPermissions } from "@/lib/permissions";
 import { OrgChartTree } from "@/features/organization/components/org-chart-tree";
+import { AppointCompetentPerson } from "@/features/organization/components/appoint-competent-person";
 import { loadOrgChartNodes } from "@/server/queries/org-chart.queries";
+import { getAdminDb } from "@/lib/supabase/admin";
 import { loadIsoTenantMembers } from "@/server/queries/iso.queries";
 import { Building2 } from "lucide-react";
 import { IsoWhenEnabled } from "@/features/iso/components/iso-when-enabled";
@@ -25,6 +27,25 @@ export default async function OrgChartPage() {
 
   const nodes = await loadOrgChartNodes(tenantId);
   const members = await loadIsoTenantMembers(tenantId);
+  const { data: authorised, error: authorisedError } = await getAdminDb()
+    .from("User")
+    .select("id, name, email")
+    .eq("canBeExternalCompetentPerson", true)
+    .order("name", { ascending: true });
+  if (authorisedError) {
+    throw { code: "COMPETENT_PERSONS_FAILED", message: authorisedError.message };
+  }
+  const appointedIds = new Set(
+    nodes.filter((node) => node.hsDutyKey === "competent_person" && node.userId).map((node) => node.userId),
+  );
+  const people = ((authorised ?? []) as Array<{ id: string; name: string | null; email: string }>)
+    .filter((person) => Boolean(person.name?.trim()))
+    .map((person) => ({
+      id: person.id,
+      name: person.name!.trim(),
+      email: person.email,
+      appointedHere: appointedIds.has(person.id),
+    }));
 
   return (
     <div className="space-y-6">
@@ -44,6 +65,8 @@ export default async function OrgChartPage() {
       <IsoWhenEnabled>
         <IsoEvidenceNote clause="ISO 45001 cl. 5.3 / ISO 9001 cl. 5.3" title="Roles, responsibilities and authorities" />
       </IsoWhenEnabled>
+
+      {permissions.canManageUsers ? <AppointCompetentPerson people={people} /> : null}
 
       <OrgChartTree
         nodes={nodes.map((n) => ({

@@ -280,8 +280,8 @@ function CtaSection() {
           Ready to start?
         </h2>
         <p className="mx-auto mt-5 max-w-lg text-lg leading-relaxed text-white/75">
-          HSEQ Nova is live and ready for UK employers. Create your account today — Core
-          HSEQ is included, with industry add-ons available when you need them.
+          HSEQ Nova is live and ready for UK employers. Create your account today — £29 a
+          month includes every feature.
         </p>
         <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
           <Button

@@ -16,12 +16,12 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { createGoal, updateGoal } from "@/server/actions/goal.actions";
 import { useToast } from "@/hooks/use-toast";
-import type { Goal } from "@prisma/client";
+import type { GoalRow } from "@/server/queries/goals.queries";
 
 interface GoalFormProps {
   tenantId: string;
   users: Array<{ id: string; name: string | null; email: string }>;
-  goal?: Goal;
+  goal?: GoalRow;
   mode?: "create" | "edit";
 }
 

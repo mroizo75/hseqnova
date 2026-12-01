@@ -1,7 +1,6 @@
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { prisma } from "@/lib/db";
+import { getAuthContext } from "@/lib/server-authorization";
+import { loadGoals } from "@/server/queries/goals.queries";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Target, Plus, TrendingUp, TrendingDown, AlertTriangle, CheckCircle } from "lucide-react";
@@ -13,46 +12,12 @@ import { getTranslations } from "next-intl/server";
 
 export default async function GoalsPage() {
   const t = await getTranslations("dashboardGoalsPage");
-  const session = await getServerSession(authOptions);
-
-  if (!session?.user?.email) {
+  const auth = await getAuthContext();
+  if (!auth) {
     redirect("/login");
   }
 
-  const user = await prisma.user.findUnique({
-    where: { email: session.user.email },
-    include: {
-      tenants: {
-        include: {
-          tenant: true,
-        },
-      },
-    },
-  });
-
-  if (!user || user.tenants.length === 0) {
-    return <div>{t("notLinkedTenant")}</div>;
-  }
-
-  const selectedMembership = user.tenants.find(
-    (membership) => membership.tenantId === session.user.tenantId,
-  );
-  if (!selectedMembership) {
-    return <div>{t("notLinkedTenant")}</div>;
-  }
-
-  const tenantId = selectedMembership.tenantId;
-
-  const goals = await prisma.goal.findMany({
-    where: { tenantId },
-    include: {
-      measurements: {
-        orderBy: { measurementDate: "desc" },
-        take: 1,
-      },
-    },
-    orderBy: { createdAt: "desc" },
-  });
+  const goals = await loadGoals(auth.tenantId);
 
   const stats = {
     total: goals.length,

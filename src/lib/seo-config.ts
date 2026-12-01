@@ -97,18 +97,9 @@ export const ORGANIZATION_SCHEMA = {
         "@type": "Offer",
         itemOffered: {
           "@type": "SoftwareApplication",
-          name: "HSEQ Nova Core",
+          name: "HSEQ Nova",
           description:
-            "Living health and safety policy, digital accident book, RIDDOR triage, risk assessments, inspections, training and fire drills. Unlimited users.",
-        },
-      },
-      {
-        "@type": "Offer",
-        itemOffered: {
-          "@type": "Service",
-          name: "RAMS, COSHH and CDM add-ons",
-          description:
-            "Optional packs for method statements, hazardous substances, construction duty holders and a digital site safety board.",
+            "The full system for £29 a month: policy, accident book, RIDDOR triage, RAMS, COSHH, CDM 2015, digital safety board, ISO and environment. Unlimited users.",
         },
       },
     ],
@@ -132,12 +123,12 @@ export const PAGE_METADATA = {
   home: {
     title: "Health and Safety Software for UK Employers | HSEQ Nova",
     description:
-      "Digital accident book, RIDDOR triage, living H&S policy and inspections. £29/month per company, unlimited users. RAMS, COSHH and CDM as add-ons.",
+      "Digital accident book, RIDDOR triage, living H&S policy, RAMS, COSHH and CDM. £29/month per company, unlimited users, every feature included.",
     keywords: [...PRIMARY_KEYWORDS, ...SECONDARY_KEYWORDS.slice(0, 8)].join(", "),
   },
   priser: {
     title: "Pricing — HSEQ Nova | Per company, unlimited users",
-    description: "Core HSEQ for every company, monthly or yearly with 10% off. Industry packs and extras as add-ons. VAT invoices, Bacs Direct Debit or card via Stripe.",
+    description: "£29 a month for the whole system, or yearly with 10% off. Every feature included. Unlimited users. VAT invoices, Bacs Direct Debit or card via Stripe.",
     keywords: "health and safety software pricing UK, HSEQ software cost, per company pricing, unlimited users",
   },
   riddor: {
@@ -167,7 +158,7 @@ export const PAGE_METADATA = {
   },
   software: {
     title: "Health and Safety Software for UK Employers | HSEQ Nova",
-    description: "HSEQ software built for HSWA, MHSWR, RIDDOR, COSHH and CDM 2015. Core features for every company, industry add-ons when the work needs them.",
+    description: "HSEQ software built for HSWA, MHSWR, RIDDOR, COSHH and CDM 2015. £29 a month includes every feature, with unlimited users.",
     keywords: "health and safety software UK, HSEQ software, workplace safety management, CHAS evidence, Constructionline, SSIP",
   },
   about: {

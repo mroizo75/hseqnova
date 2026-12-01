@@ -53,6 +53,12 @@ export function TrainingHeaderActions({
             Catalogue
           </DropdownMenuLabel>
           <DropdownMenuItem asChild>
+            <Link href="/dashboard/training/catalogue" className="flex cursor-pointer items-center gap-2">
+              <BookOpen className="h-4 w-4" />
+              Courses we offer
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
             <Link href="/dashboard/training/courses" className="flex cursor-pointer items-center gap-2">
               <BookOpen className="h-4 w-4" />
               Course templates

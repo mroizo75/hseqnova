@@ -1,6 +1,6 @@
 import { getRequiredTenantContext } from "@/lib/tenant-context";
 import { getAdminDb } from "@/lib/supabase/admin";
-import { isCoreModule, isLiveTenantModule, tenantHasModule } from "@/lib/tenant-modules";
+import { isCoreModule, isLiveTenantModule, tenantHasModule, withIncludedModules } from "@/lib/tenant-modules";
 
 export class ModuleNotEntitledError extends Error {
   readonly code = "MODULE_NOT_ENTITLED";
@@ -28,12 +28,12 @@ export async function requireTenantModule(moduleKey: string): Promise<void> {
   }
 
   const { tenantId } = await getRequiredTenantContext();
-  const enabled = await loadEnabledModuleKeys(tenantId);
+  const enabled = await getEnabledModuleKeys(tenantId);
   if (!tenantHasModule(enabled, moduleKey)) {
     throw new ModuleNotEntitledError(moduleKey);
   }
 }
 
 export async function getEnabledModuleKeys(tenantId: string): Promise<string[]> {
-  return loadEnabledModuleKeys(tenantId);
+  return withIncludedModules(await loadEnabledModuleKeys(tenantId));
 }

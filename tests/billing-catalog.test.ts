@@ -14,7 +14,7 @@ import {
 
 describe("HSEQ Nova billing catalog", () => {
   it("prices HSEQ Nova Core at £29 per month", () => {
-    assert.equal(HSEQ_CORE.name, "HSEQ Nova Core");
+    assert.equal(HSEQ_CORE.name, "HSEQ Nova");
     assert.equal(HSEQ_CORE.monthlyPriceGbp, 29);
   });
 
@@ -30,7 +30,8 @@ describe("HSEQ Nova billing catalog", () => {
     assert.equal(isAddonPackActive(["audits"], getAddonPack("iso")!), true);
     assert.equal(isAddonPackActive(["iso"], getAddonPack("iso")!), true);
     assert.equal(monthlyTotalGbp([]), 29);
-    assert.equal(monthlyTotalGbp(["sja"]), 29 + 15);
+    assert.equal(monthlyTotalGbp(["sja"]), 29);
+    assert.equal(ADDON_PACKS.every((pack) => pack.monthlyPriceGbp === 0), true);
     assert.equal(ADDON_PACKS.length, 6);
   });
 
@@ -42,7 +43,7 @@ describe("HSEQ Nova billing catalog", () => {
     assert.equal(yearlyPriceGbp(30), 324);
     assert.equal(billedTotalGbp([], "month"), 29);
     assert.equal(billedTotalGbp([], "year"), 313.2);
-    assert.equal(billedTotalGbp(["sja"], "year"), yearlyPriceGbp(29 + 15));
+    assert.equal(billedTotalGbp(["sja"], "year"), yearlyPriceGbp(29));
     assert.equal(catalogStripePriceEnv(HSEQ_CORE, "year"), "STRIPE_PRICE_CORE_YEARLY");
     assert.equal(catalogStripePriceEnv(HSEQ_CORE, "month"), "STRIPE_PRICE_CORE_MONTHLY");
   });

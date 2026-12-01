@@ -1,7 +1,6 @@
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
-import { prisma } from "@/lib/db";
+import { getAuthContext } from "@/lib/server-authorization";
+import { loadGoal, loadGoalActions, loadGoalMeasurements, loadGoalOwner } from "@/server/queries/goals.queries";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -19,57 +18,22 @@ import {
 
 export default async function GoalDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const session = await getServerSession(authOptions);
-
-  if (!session?.user?.email) {
+  const auth = await getAuthContext();
+  if (!auth) {
     redirect("/login");
   }
 
-  const user = await prisma.user.findUnique({
-    where: { email: session.user.email },
-    include: {
-      tenants: {
-        include: {
-          tenant: true,
-        },
-      },
-    },
-  });
-
-  if (!user || user.tenants.length === 0) {
-    return <div>Du er ikke tilknyttet en tenant.</div>;
-  }
-
-  const selectedMembership = user.tenants.find(
-    (membership) => membership.tenantId === session.user.tenantId,
-  );
-  if (!selectedMembership) {
-    return <div>Du er ikke tilknyttet en tenant.</div>;
-  }
-
-  const tenantId = selectedMembership.tenantId;
-
-  const goal = await prisma.goal.findUnique({
-    where: { id, tenantId },
-    include: {
-      measurements: {
-        orderBy: { measurementDate: "desc" },
-      },
-      actions: {
-        where: { goalId: id },
-        orderBy: { createdAt: "desc" },
-        take: 5,
-      },
-    },
-  });
-
-  if (!goal) {
+  const goalRecord = await loadGoal(auth.tenantId, id);
+  if (!goalRecord) {
     notFound();
   }
 
-  const owner = await prisma.user.findUnique({
-    where: { id: goal.ownerId },
-  });
+  const [measurements, actions, owner] = await Promise.all([
+    loadGoalMeasurements(goalRecord.id),
+    loadGoalActions(auth.tenantId, goalRecord.id),
+    loadGoalOwner(goalRecord.ownerId),
+  ]);
+  const goal = { ...goalRecord, measurements, actions };
 
   const categoryLabel = getCategoryLabel(goal.category);
   const categoryColor = getCategoryColor(goal.category);
@@ -185,7 +149,7 @@ export default async function GoalDetailPage({ params }: { params: Promise<{ id:
               goalId={goal.id}
               goalTitle={goal.title}
               unit={goal.unit}
-              userId={user.id}
+              userId={auth.userId}
             />
           </div>
         </CardHeader>

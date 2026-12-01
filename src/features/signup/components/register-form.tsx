@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,7 +18,6 @@ import {
   resumeSelfServeCheckout,
   startSelfServeCheckout,
 } from "@/server/actions/signup-checkout.actions";
-import type { AddonPackId } from "@/lib/billing-catalog";
 import type { SignupBillingMethod } from "@/lib/signup-checkout";
 import { SITE_CONFIG } from "@/lib/seo-config";
 
@@ -42,28 +41,13 @@ export function RegisterForm({ mode, cancelled = false, prefillEmail = "" }: Reg
   const [vatNumber, setVatNumber] = useState("");
   const [billingMethod, setBillingMethod] = useState<SignupBillingMethod>("CARD");
   const [billingInterval, setBillingInterval] = useState<"month" | "year">("month");
-  const [addonIds, setAddonIds] = useState<AddonPackId[]>([]);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const monthlyExVat = useMemo(() => {
-    return (
-      HSEQ_CORE.monthlyPriceGbp +
-      ADDON_PACKS.filter((pack) => addonIds.includes(pack.id)).reduce(
-        (sum, pack) => sum + pack.monthlyPriceGbp,
-        0,
-      )
-    );
-  }, [addonIds]);
+  const monthlyExVat = HSEQ_CORE.monthlyPriceGbp;
   const yearlyExVat = yearlyPriceGbp(monthlyExVat);
   const billedExVat = billingInterval === "year" ? yearlyExVat : monthlyExVat;
-
-  const toggleAddon = (id: AddonPackId, checked: boolean) => {
-    setAddonIds((current) =>
-      checked ? [...current, id] : current.filter((item) => item !== id),
-    );
-  };
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -78,7 +62,11 @@ export function RegisterForm({ mode, cancelled = false, prefillEmail = "" }: Reg
     try {
       const result =
         mode === "pay"
-          ? await resumeSelfServeCheckout({ addonIds, billingMethod, billingInterval })
+          ? await resumeSelfServeCheckout({
+              addonIds: ADDON_PACKS.map((pack) => pack.id),
+              billingMethod,
+              billingInterval,
+            })
           : await startSelfServeCheckout({
               companyName,
               companyNumber,
@@ -89,7 +77,7 @@ export function RegisterForm({ mode, cancelled = false, prefillEmail = "" }: Reg
               vatNumber,
               billingMethod,
               billingInterval,
-              addonIds,
+              addonIds: ADDON_PACKS.map((pack) => pack.id),
               acceptedTerms: true,
             });
 
@@ -114,8 +102,8 @@ export function RegisterForm({ mode, cancelled = false, prefillEmail = "" }: Reg
         </CardTitle>
         <CardDescription>
           {mode === "pay"
-            ? "Choose how to pay and any add-ons, then continue to Stripe Checkout."
-            : "Core is included. Add-ons are optional. You pay on Stripe before the dashboard opens."}
+            ? "Choose how to pay, then continue to Stripe Checkout. Every feature is included."
+            : "£29 a month includes every feature. You pay on Stripe before the dashboard opens."}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -284,31 +272,13 @@ export function RegisterForm({ mode, cancelled = false, prefillEmail = "" }: Reg
           </fieldset>
 
           <fieldset className="space-y-3">
-            <legend className="text-sm font-medium">Add-ons (optional)</legend>
-            {ADDON_PACKS.map((pack) => {
-              const checked = addonIds.includes(pack.id);
-              return (
-                <label key={pack.id} className="flex items-start gap-3 rounded-md border p-3">
-                  <Checkbox
-                    checked={checked}
-                    onCheckedChange={(value) => toggleAddon(pack.id, value === true)}
-                    disabled={loading}
-                    className="mt-0.5"
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-baseline justify-between gap-3">
-                      <span className="font-medium">{pack.name}</span>
-                      <span className="shrink-0 text-sm">
-                        {billingInterval === "year"
-                          ? `${formatGbp(yearlyPriceGbp(pack.monthlyPriceGbp))}/yr`
-                          : `${formatGbp(pack.monthlyPriceGbp)}/mo`}
-                      </span>
-                    </span>
-                    <span className="block text-sm text-muted-foreground">{pack.description}</span>
-                  </span>
-                </label>
-              );
-            })}
+            <legend className="text-sm font-medium">Included</legend>
+            {ADDON_PACKS.map((pack) => (
+              <div key={pack.id} className="rounded-md border p-3">
+                <p className="font-medium">{pack.name}</p>
+                <p className="text-sm text-muted-foreground">{pack.description}</p>
+              </div>
+            ))}
           </fieldset>
 
           <div className="rounded-md border bg-muted/40 p-4 text-sm">

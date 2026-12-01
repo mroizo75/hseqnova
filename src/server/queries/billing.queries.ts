@@ -346,9 +346,10 @@ export async function activatePaidSignup(input: {
     throw { code: "SIGNUP_TENANT_UPDATE_FAILED", message: error.message };
   }
 
-  for (const packId of input.addonIds) {
-    await activateAddonPackForTenant({ tenantId: input.tenantId, packId });
+  for (const pack of ADDON_PACKS) {
+    await activateAddonPackForTenant({ tenantId: input.tenantId, packId: pack.id });
   }
+  void input.addonIds;
 
   const enabled = await loadEnabledBillingModuleKeys(input.tenantId);
   await upsertSubscriptionTotal(input.tenantId, enabled, input.billingInterval ?? "month");
@@ -631,6 +632,19 @@ export async function assessTenantBilling(tenant: {
 
 export type TenantProductAccess = "ok" | "pay" | "suspended";
 
+async function hasActiveLocalSubscription(tenantId: string): Promise<boolean> {
+  const { data, error } = await getAdminDb()
+    .from("Subscription")
+    .select("status, currentPeriodEnd")
+    .eq("tenantId", tenantId)
+    .eq("status", "ACTIVE")
+    .limit(1)
+    .maybeSingle();
+  if (error || !data) return false;
+  const end = data.currentPeriodEnd ? new Date(String(data.currentPeriodEnd)).getTime() : null;
+  return end === null || Number.isNaN(end) || end > Date.now();
+}
+
 export async function resolveTenantProductAccess(tenant: {
   id: string;
   status: string | null;
@@ -644,7 +658,11 @@ export async function resolveTenantProductAccess(tenant: {
     stripeCustomerId: tenant.stripeCustomerId,
     stripeSubscriptionId: tenant.stripeSubscriptionId,
   });
-  const access = decideProductAccess(tenant, paymentSnapshot(coverage));
+  const localSubscription = await hasActiveLocalSubscription(tenant.id);
+  const access = decideProductAccess(
+    { ...tenant, hasActiveLocalSubscription: localSubscription },
+    paymentSnapshot(coverage),
+  );
   if (access !== "ok") {
     return access;
   }

@@ -189,8 +189,8 @@ export function AdminUserForm({ tenants, user }: AdminUserFormProps) {
             <span>
               <span className="font-medium">May be an external competent person</span>
               <span className="block text-muted-foreground">
-                Superadmin only. Lets this person be invited into other companies without resetting their password.
-                Support and sales roles do not receive this automatically.
+                Superadmin only. This person can be the named competent person for many companies (MHSWR 1999 reg.7).
+                Each company appoints them separately. Support and sales roles do not receive this automatically.
               </span>
             </span>
           </label>

@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -14,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ADDON_PACKS, HSEQ_CORE, type AddonPackId } from "@/lib/billing-catalog";
+import { ADDON_PACKS, HSEQ_CORE } from "@/lib/billing-catalog";
 import { SUPPORTED_INDUSTRIES } from "@/lib/industry-packages";
 import { DEMO_DURATION_DAYS } from "@/lib/demo-access";
 import { createDemoOrganisation } from "@/server/actions/admin-demo.actions";
@@ -35,12 +34,7 @@ export function CreateDemoOrganisationForm() {
   const [contactPhone, setContactPhone] = useState("");
   const [industry, setIndustry] = useState("other");
   const [demoDays, setDemoDays] = useState("7");
-  const [addonIds, setAddonIds] = useState<AddonPackId[]>([]);
   const [loading, setLoading] = useState(false);
-
-  function toggleAddon(id: AddonPackId, checked: boolean) {
-    setAddonIds((current) => (checked ? [...current, id] : current.filter((item) => item !== id)));
-  }
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -53,7 +47,7 @@ export function CreateDemoOrganisationForm() {
       contactPhone: contactPhone || undefined,
       industry,
       demoDays: Number(demoDays),
-      addonIds,
+      addonIds: ADDON_PACKS.map((pack) => pack.id),
     });
     setLoading(false);
     if (!result.success) {
@@ -160,10 +154,10 @@ export function CreateDemoOrganisationForm() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Packs in this demo</CardTitle>
+          <CardTitle>Included in this demo</CardTitle>
           <CardDescription>
-            Core is always included ({formatGbp(HSEQ_CORE.monthlyPriceGbp)}/month when they subscribe). Tick add-ons
-            they should try. They can change the paid mix at subscribe time.
+            The demo includes every feature. A paid subscription is {formatGbp(HSEQ_CORE.monthlyPriceGbp)}/month for
+            the whole system.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -172,18 +166,10 @@ export function CreateDemoOrganisationForm() {
             <p className="text-sm text-muted-foreground">{HSEQ_CORE.description}</p>
           </div>
           {ADDON_PACKS.map((pack) => (
-            <label key={pack.id} className="flex cursor-pointer items-start gap-3 rounded-lg border p-3">
-              <Checkbox
-                checked={addonIds.includes(pack.id)}
-                onCheckedChange={(checked) => toggleAddon(pack.id, checked === true)}
-              />
-              <span>
-                <span className="font-medium">{pack.name}</span>
-                <span className="block text-sm text-muted-foreground">
-                  {pack.description} · {formatGbp(pack.monthlyPriceGbp)}/month after the demo
-                </span>
-              </span>
-            </label>
+            <div key={pack.id} className="rounded-lg border p-3">
+              <p className="font-medium">{pack.name}</p>
+              <p className="text-sm text-muted-foreground">{pack.description} · included</p>
+            </div>
           ))}
         </CardContent>
       </Card>

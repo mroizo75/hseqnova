@@ -1,395 +1,400 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { prisma } from "@/lib/db";
+import { getAdminDb } from "@/lib/supabase/admin";
 import { getRequiredTenantContext } from "@/lib/tenant-context";
+import { createId } from "@/lib/ids";
+import { AuditLog } from "@/lib/audit-log";
 import {
   createGoalSchema,
   updateGoalSchema,
   createMeasurementSchema,
   calculateStatus,
 } from "@/features/goals/schemas/goal.schema";
-import { AuditLog } from "@/lib/audit-log";
+import type { GoalRow } from "@/server/queries/goals.queries";
 
-async function getSessionContext() {
-  const tenantContext = await getRequiredTenantContext();
-
-  const user = await prisma.user.findUnique({
-    where: { id: tenantContext.userId },
-    include: { tenants: true },
-  });
-
-  if (!user || user.tenants.length === 0) {
-    throw new Error("User not associated with a tenant");
-  }
-
-  return { user, tenantId: tenantContext.tenantId };
+function failure(error: unknown, fallback: string) {
+  const message =
+    error && typeof error === "object" && "message" in error
+      ? String((error as { message: unknown }).message)
+      : fallback;
+  return { success: false as const, error: message || fallback };
 }
 
-// ============================================================================
-// GOALS (ISO 9001 - 6.2 Kvalitetsmål)
-// ============================================================================
+function toIso(value: Date | null | undefined): string | null | undefined {
+  if (value === undefined) return undefined;
+  if (value === null) return null;
+  return value.toISOString();
+}
 
-// Hent alle mål
 export async function getGoals(_tenantId: string) {
   try {
-    const { tenantId } = await getSessionContext();
-
-    const goals = await prisma.goal.findMany({
-      where: { tenantId },
-      include: {
-        measurements: {
-          orderBy: { measurementDate: "desc" },
-          take: 10, // Siste 10 målinger
-        },
-        actions: {
-          where: { goalId: { not: null } },
-        },
-      },
-      orderBy: { createdAt: "desc" },
-    });
-
-    return { success: true, data: goals };
-  } catch (error: any) {
-    console.error("Get goals error:", error);
-    return { success: false, error: error.message || "Kunne ikke hente mål" };
+    const { tenantId } = await getRequiredTenantContext();
+    const { data, error } = await getAdminDb()
+      .from("Goal")
+      .select("*")
+      .eq("tenantId", tenantId)
+      .order("createdAt", { ascending: false });
+    if (error) return failure(error, "Could not load goals");
+    return { success: true as const, data: (data ?? []) as GoalRow[] };
+  } catch (error) {
+    return failure(error, "Could not load goals");
   }
 }
 
-// Hent et spesifikt mål
 export async function getGoal(goalId: string) {
   try {
-    const { user, tenantId } = await getSessionContext();
+    const { tenantId } = await getRequiredTenantContext();
+    const db = getAdminDb();
+    const { data: goal, error } = await db
+      .from("Goal")
+      .select("*")
+      .eq("id", goalId)
+      .eq("tenantId", tenantId)
+      .maybeSingle();
+    if (error) return failure(error, "Could not load the goal");
+    if (!goal) return { success: false as const, error: "Goal not found" };
 
-    const goal = await prisma.goal.findUnique({
-      where: { id: goalId, tenantId },
-      include: {
-        measurements: {
-          orderBy: { measurementDate: "desc" },
-        },
-        actions: {
-          where: { goalId: { not: null } },
-          orderBy: { createdAt: "desc" },
-        },
-      },
-    });
+    const { data: measurements, error: measurementError } = await db
+      .from("KpiMeasurement")
+      .select("*")
+      .eq("goalId", goalId)
+      .order("measurementDate", { ascending: false });
+    if (measurementError) return failure(measurementError, "Could not load measurements");
 
-    if (!goal) {
-      return { success: false, error: "Mål ikke funnet" };
-    }
+    const { data: actions, error: actionError } = await db
+      .from("Measure")
+      .select("*")
+      .eq("tenantId", tenantId)
+      .eq("goalId", goalId)
+      .order("createdAt", { ascending: false });
+    if (actionError) return failure(actionError, "Could not load actions");
 
-    return { success: true, data: goal };
-  } catch (error: any) {
-    console.error("Get goal error:", error);
-    return { success: false, error: error.message || "Kunne ikke hente mål" };
+    return {
+      success: true as const,
+      data: { ...(goal as GoalRow), measurements: measurements ?? [], actions: actions ?? [] },
+    };
+  } catch (error) {
+    return failure(error, "Could not load the goal");
   }
 }
 
-// Opprett nytt mål (ISO 9001: 6.2)
-export async function createGoal(input: any) {
+export async function createGoal(input: Record<string, unknown>) {
   try {
-    const { user, tenantId } = await getSessionContext();
+    const { userId, tenantId } = await getRequiredTenantContext();
     const validated = createGoalSchema.parse({
       ...input,
       tenantId,
-      startDate: input.startDate ? new Date(input.startDate) : undefined,
-      deadline: input.deadline ? new Date(input.deadline) : undefined,
+      startDate: input.startDate ? new Date(String(input.startDate)) : undefined,
+      deadline: input.deadline ? new Date(String(input.deadline)) : undefined,
     });
 
-    const goal = await prisma.goal.create({
-      data: {
-        tenantId: validated.tenantId,
+    const id = createId();
+    const { data, error } = await getAdminDb()
+      .from("Goal")
+      .insert({
+        id,
+        tenantId,
         title: validated.title,
-        description: validated.description,
+        description: validated.description ?? null,
         category: validated.category,
-        targetValue: validated.targetValue,
-        currentValue: validated.currentValue || 0,
-        unit: validated.unit,
-        baseline: validated.baseline,
+        targetValue: validated.targetValue ?? null,
+        currentValue: validated.currentValue ?? 0,
+        unit: validated.unit ?? null,
+        baseline: validated.baseline ?? null,
         year: validated.year,
-        quarter: validated.quarter,
-        startDate: validated.startDate,
-        deadline: validated.deadline,
+        quarter: validated.quarter ?? null,
+        startDate: toIso(validated.startDate) ?? null,
+        deadline: toIso(validated.deadline) ?? null,
         ownerId: validated.ownerId,
         status: validated.status,
-      },
-    });
+      })
+      .select("*")
+      .single();
+    if (error) return failure(error, "Could not create the goal");
 
-    await AuditLog.log(tenantId, user.id, "GOAL_CREATED", "Goal", goal.id, {
+    const goal = data as GoalRow;
+    await AuditLog.log(tenantId, userId, "GOAL_CREATED", "Goal", goal.id, {
       title: goal.title,
       category: goal.category,
     });
 
     revalidatePath("/dashboard/goals");
-    return { success: true, data: goal };
-  } catch (error: any) {
-    console.error("Create goal error:", error);
-    return { success: false, error: error.message || "Kunne ikke opprette mål" };
+    return { success: true as const, data: goal };
+  } catch (error) {
+    return failure(error, "Could not create the goal");
   }
 }
 
-// Oppdater mål
-export async function updateGoal(input: any) {
+export async function updateGoal(input: Record<string, unknown>) {
   try {
-    const { user, tenantId } = await getSessionContext();
+    const { userId, tenantId } = await getRequiredTenantContext();
     const validated = updateGoalSchema.parse({
       ...input,
-      startDate: input.startDate ? new Date(input.startDate) : undefined,
-      deadline: input.deadline ? new Date(input.deadline) : undefined,
+      startDate: input.startDate ? new Date(String(input.startDate)) : undefined,
+      deadline: input.deadline ? new Date(String(input.deadline)) : undefined,
     });
 
-    const existingGoal = await prisma.goal.findFirst({
-      where: { id: validated.id, tenantId },
-    });
+    const existing = await getAdminDb()
+      .from("Goal")
+      .select("id")
+      .eq("id", validated.id)
+      .eq("tenantId", tenantId)
+      .maybeSingle();
+    if (existing.error) return failure(existing.error, "Could not update the goal");
+    if (!existing.data) return { success: false as const, error: "Goal not found" };
 
-    if (!existingGoal) {
-      return { success: false, error: "Mål ikke funnet" };
-    }
+    const { id, startDate, deadline, ...rest } = validated;
+    const { data, error } = await getAdminDb()
+      .from("Goal")
+      .update({
+        ...rest,
+        startDate: toIso(startDate),
+        deadline: toIso(deadline),
+        updatedAt: new Date().toISOString(),
+      })
+      .eq("id", id)
+      .eq("tenantId", tenantId)
+      .select("*")
+      .single();
+    if (error) return failure(error, "Could not update the goal");
 
-    const goal = await prisma.goal.update({
-      where: { id: validated.id },
-      data: {
-        ...validated,
-        updatedAt: new Date(),
-      },
-    });
-
-    await AuditLog.log(tenantId, user.id, "GOAL_UPDATED", "Goal", goal.id, {
+    const goal = data as GoalRow;
+    await AuditLog.log(tenantId, userId, "GOAL_UPDATED", "Goal", goal.id, {
       title: goal.title,
     });
 
     revalidatePath("/dashboard/goals");
     revalidatePath(`/dashboard/goals/${goal.id}`);
-    return { success: true, data: goal };
-  } catch (error: any) {
-    console.error("Update goal error:", error);
-    return { success: false, error: error.message || "Kunne ikke oppdatere mål" };
+    return { success: true as const, data: goal };
+  } catch (error) {
+    return failure(error, "Could not update the goal");
   }
 }
 
-// Slett mål
 export async function deleteGoal(goalId: string) {
   try {
-    const { user, tenantId } = await getSessionContext();
+    const { userId, tenantId } = await getRequiredTenantContext();
+    const existing = await getAdminDb()
+      .from("Goal")
+      .select("id, title")
+      .eq("id", goalId)
+      .eq("tenantId", tenantId)
+      .maybeSingle();
+    if (existing.error) return failure(existing.error, "Could not delete the goal");
+    if (!existing.data) return { success: false as const, error: "Goal not found" };
 
-    const goal = await prisma.goal.findFirst({
-      where: { id: goalId, tenantId },
-    });
+    const { error } = await getAdminDb()
+      .from("Goal")
+      .delete()
+      .eq("id", goalId)
+      .eq("tenantId", tenantId);
+    if (error) return failure(error, "Could not delete the goal");
 
-    if (!goal) {
-      return { success: false, error: "Mål ikke funnet" };
-    }
-
-    await prisma.goal.delete({
-      where: { id: goalId },
-    });
-
-    await AuditLog.log(tenantId, user.id, "GOAL_DELETED", "Goal", goalId, {
-      title: goal.title,
+    await AuditLog.log(tenantId, userId, "GOAL_DELETED", "Goal", goalId, {
+      title: (existing.data as { title: string }).title,
     });
 
     revalidatePath("/dashboard/goals");
-    return { success: true };
-  } catch (error: any) {
-    console.error("Delete goal error:", error);
-    return { success: false, error: error.message || "Kunne ikke slette mål" };
+    return { success: true as const };
+  } catch (error) {
+    return failure(error, "Could not delete the goal");
   }
 }
 
-// Få statistikk over mål
 export async function getGoalStats(_tenantId: string) {
   try {
-    const { tenantId } = await getSessionContext();
-
-    const goals = await prisma.goal.findMany({
-      where: { tenantId },
-      include: { measurements: true },
-    });
-
-    const stats = {
-      total: goals.length,
-      active: goals.filter((g) => g.status === "ACTIVE").length,
-      achieved: goals.filter((g) => g.status === "ACHIEVED").length,
-      atRisk: goals.filter((g) => g.status === "AT_RISK").length,
-      failed: goals.filter((g) => g.status === "FAILED").length,
-      byCategory: {
-        QUALITY: goals.filter((g) => g.category === "QUALITY").length,
-        HMS: goals.filter((g) => g.category === "HMS").length,
-        ENVIRONMENT: goals.filter((g) => g.category === "ENVIRONMENT").length,
-        CUSTOMER: goals.filter((g) => g.category === "CUSTOMER").length,
-        EFFICIENCY: goals.filter((g) => g.category === "EFFICIENCY").length,
-        FINANCE: goals.filter((g) => g.category === "FINANCE").length,
-        COMPETENCE: goals.filter((g) => g.category === "COMPETENCE").length,
-        OTHER: goals.filter((g) => g.category === "OTHER").length,
+    const { tenantId } = await getRequiredTenantContext();
+    const { data, error } = await getAdminDb()
+      .from("Goal")
+      .select("status, category")
+      .eq("tenantId", tenantId);
+    if (error) return failure(error, "Could not load goal statistics");
+    const goals = (data ?? []) as Array<{ status: string; category: string }>;
+    const count = (status: string) => goals.filter((goal) => goal.status === status).length;
+    const byCategory = (category: string) => goals.filter((goal) => goal.category === category).length;
+    return {
+      success: true as const,
+      data: {
+        total: goals.length,
+        active: count("ACTIVE"),
+        achieved: count("ACHIEVED"),
+        atRisk: count("AT_RISK"),
+        failed: count("FAILED"),
+        byCategory: {
+          QUALITY: byCategory("QUALITY"),
+          HMS: byCategory("HMS"),
+          ENVIRONMENT: byCategory("ENVIRONMENT"),
+          CUSTOMER: byCategory("CUSTOMER"),
+          EFFICIENCY: byCategory("EFFICIENCY"),
+          FINANCE: byCategory("FINANCE"),
+          COMPETENCE: byCategory("COMPETENCE"),
+          OTHER: byCategory("OTHER"),
+        },
       },
     };
-
-    return { success: true, data: stats };
-  } catch (error: any) {
-    console.error("Get goal stats error:", error);
-    return { success: false, error: error.message || "Kunne ikke hente statistikk" };
+  } catch (error) {
+    return failure(error, "Could not load goal statistics");
   }
 }
 
-// ============================================================================
-// MEASUREMENTS (ISO 9001 - 9.1 Overvåking og måling)
-// ============================================================================
-
-// Registrer måling (ISO 9001: 9.1)
-export async function createMeasurement(input: any) {
+export async function createMeasurement(input: Record<string, unknown>) {
   try {
-    const { user, tenantId } = await getSessionContext();
+    const { userId, tenantId } = await getRequiredTenantContext();
     const validated = createMeasurementSchema.parse({
       ...input,
-      measurementDate: new Date(input.measurementDate),
+      measurementDate: new Date(String(input.measurementDate)),
     });
+    const db = getAdminDb();
+    const goalResult = await db
+      .from("Goal")
+      .select("id, targetValue, baseline, deadline, status")
+      .eq("id", validated.goalId)
+      .eq("tenantId", tenantId)
+      .maybeSingle();
+    if (goalResult.error) return failure(goalResult.error, "Could not record the measurement");
+    if (!goalResult.data) return { success: false as const, error: "Goal not found" };
+    const goal = goalResult.data as Pick<GoalRow, "id" | "targetValue" | "baseline" | "deadline" | "status">;
 
-    // Sjekk at målet finnes
-    const goal = await prisma.goal.findFirst({
-      where: { id: validated.goalId, tenantId },
-    });
-
-    if (!goal) {
-      return { success: false, error: "Mål ikke funnet" };
-    }
-
-    const measurement = await prisma.kpiMeasurement.create({
-      data: {
+    const measurementId = createId();
+    const inserted = await db
+      .from("KpiMeasurement")
+      .insert({
+        id: measurementId,
         goalId: validated.goalId,
         tenantId,
         value: validated.value,
-        measurementDate: validated.measurementDate,
+        measurementDate: validated.measurementDate.toISOString(),
         measurementType: validated.measurementType,
-        comment: validated.comment,
-        measuredById: validated.measuredById,
-        source: validated.source,
-      },
-    });
+        comment: validated.comment ?? null,
+        measuredById: validated.measuredById ?? null,
+        source: validated.source ?? null,
+      })
+      .select("*")
+      .single();
+    if (inserted.error) return failure(inserted.error, "Could not record the measurement");
 
-    // Oppdater currentValue på målet
-    await prisma.goal.update({
-      where: { id: goal.id },
-      data: { currentValue: validated.value },
-    });
-
-    // Beregn og oppdater status automatisk
     const newStatus = calculateStatus(
       validated.value,
       goal.targetValue,
       goal.baseline,
-      goal.deadline
+      goal.deadline ? new Date(goal.deadline) : null,
     );
+    const updated = await db
+      .from("Goal")
+      .update({
+        currentValue: validated.value,
+        status: newStatus,
+        updatedAt: new Date().toISOString(),
+      })
+      .eq("id", goal.id)
+      .eq("tenantId", tenantId);
+    if (updated.error) return failure(updated.error, "Could not record the measurement");
 
-    if (newStatus !== goal.status) {
-      await prisma.goal.update({
-        where: { id: goal.id },
-        data: { status: newStatus },
-      });
-    }
-
-    await AuditLog.log(tenantId, user.id, "MEASUREMENT_CREATED", "KpiMeasurement", measurement.id, {
+    await AuditLog.log(tenantId, userId, "MEASUREMENT_CREATED", "KpiMeasurement", measurementId, {
       goalId: goal.id,
-      value: measurement.value,
+      value: validated.value,
     });
 
     revalidatePath("/dashboard/goals");
     revalidatePath(`/dashboard/goals/${goal.id}`);
-    return { success: true, data: measurement };
-  } catch (error: any) {
-    console.error("Create measurement error:", error);
-    return { success: false, error: error.message || "Kunne ikke registrere måling" };
+    return { success: true as const, data: inserted.data };
+  } catch (error) {
+    return failure(error, "Could not record the measurement");
   }
 }
 
-// Slett måling
 export async function deleteMeasurement(measurementId: string) {
   try {
-    const { user, tenantId } = await getSessionContext();
-
-    const measurement = await prisma.kpiMeasurement.findUnique({
-      where: { id: measurementId },
-      include: { goal: true },
-    });
-
+    const { userId, tenantId } = await getRequiredTenantContext();
+    const db = getAdminDb();
+    const existing = await db
+      .from("KpiMeasurement")
+      .select("id, goalId, tenantId")
+      .eq("id", measurementId)
+      .maybeSingle();
+    if (existing.error) return failure(existing.error, "Could not delete the measurement");
+    const measurement = existing.data as { id: string; goalId: string; tenantId: string } | null;
     if (!measurement || measurement.tenantId !== tenantId) {
-      return { success: false, error: "Måling ikke funnet" };
+      return { success: false as const, error: "Measurement not found" };
     }
 
-    await prisma.kpiMeasurement.delete({
-      where: { id: measurementId },
-    });
+    const removed = await db.from("KpiMeasurement").delete().eq("id", measurementId).eq("tenantId", tenantId);
+    if (removed.error) return failure(removed.error, "Could not delete the measurement");
 
-    // Oppdater currentValue til siste måling
-    const latestMeasurement = await prisma.kpiMeasurement.findFirst({
-      where: { goalId: measurement.goalId },
-      orderBy: { measurementDate: "desc" },
-    });
+    const latest = await db
+      .from("KpiMeasurement")
+      .select("value")
+      .eq("goalId", measurement.goalId)
+      .order("measurementDate", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (latest.error) return failure(latest.error, "Could not delete the measurement");
 
-    if (latestMeasurement) {
-      await prisma.goal.update({
-        where: { id: measurement.goalId },
-        data: { currentValue: latestMeasurement.value },
-      });
-    } else {
-      await prisma.goal.update({
-        where: { id: measurement.goalId },
-        data: { currentValue: 0 },
-      });
-    }
+    const currentValue = latest.data ? (latest.data as { value: number }).value : 0;
+    const updated = await db
+      .from("Goal")
+      .update({ currentValue, updatedAt: new Date().toISOString() })
+      .eq("id", measurement.goalId)
+      .eq("tenantId", tenantId);
+    if (updated.error) return failure(updated.error, "Could not delete the measurement");
 
-    await AuditLog.log(tenantId, user.id, "MEASUREMENT_DELETED", "KpiMeasurement", measurementId, {
+    await AuditLog.log(tenantId, userId, "MEASUREMENT_DELETED", "KpiMeasurement", measurementId, {
       goalId: measurement.goalId,
     });
 
     revalidatePath("/dashboard/goals");
     revalidatePath(`/dashboard/goals/${measurement.goalId}`);
-    return { success: true };
-  } catch (error: any) {
-    console.error("Delete measurement error:", error);
-    return { success: false, error: error.message || "Kunne ikke slette måling" };
+    return { success: true as const };
+  } catch (error) {
+    return failure(error, "Could not delete the measurement");
   }
 }
 
-// ============================================================================
-// AUTOMATIC KPI CALCULATIONS
-// ============================================================================
+async function countRows(table: string, tenantId: string, column = "tenantId") {
+  const { count, error } = await getAdminDb()
+    .from(table)
+    .select("id", { count: "exact", head: true })
+    .eq(column, tenantId);
+  if (error) throw { code: "GOAL_KPI_COUNT_FAILED", message: error.message };
+  return count ?? 0;
+}
 
-// Beregn og oppdater automatiske KPIer
 export async function calculateAutomaticKPIs(_tenantId: string) {
   try {
-    const { tenantId } = await getSessionContext();
+    const { tenantId } = await getRequiredTenantContext();
+    const [incidentCount, completedTrainings] = await Promise.all([
+      countRows("Incident", tenantId),
+      getAdminDb()
+        .from("Training")
+        .select("id", { count: "exact", head: true })
+        .eq("tenantId", tenantId)
+        .not("completedAt", "is", null)
+        .then((result) => {
+          if (result.error) throw { code: "GOAL_KPI_COUNT_FAILED", message: result.error.message };
+          return result.count ?? 0;
+        }),
+    ]);
 
-    // Eksempel: Tell antall hendelser
-    const incidentCount = await prisma.incident.count({
-      where: { tenantId },
-    });
-
-    // Eksempel: Tell antall fullførte opplæringer
-    const completedTrainings = await prisma.training.count({
-      where: { tenantId, completedAt: { not: null } },
-    });
-
-    // Eksempel: Tell antall åpne funn fra revisjoner
-    const openFindings = await prisma.auditFinding.count({
-      where: {
-        audit: { tenantId },
-        status: { not: "VERIFIED" },
-      },
-    });
-
-    // Du kan legge til flere automatiske beregninger her
+    const audits = await getAdminDb().from("Audit").select("id").eq("tenantId", tenantId);
+    if (audits.error) return failure(audits.error, "Could not calculate KPIs");
+    const auditIds = ((audits.data ?? []) as Array<{ id: string }>).map((audit) => audit.id);
+    let openFindings = 0;
+    if (auditIds.length > 0) {
+      const findings = await getAdminDb()
+        .from("AuditFinding")
+        .select("id", { count: "exact", head: true })
+        .in("auditId", auditIds)
+        .neq("status", "VERIFIED");
+      if (findings.error) return failure(findings.error, "Could not calculate KPIs");
+      openFindings = findings.count ?? 0;
+    }
 
     return {
-      success: true,
-      data: {
-        incidentCount,
-        completedTrainings,
-        openFindings,
-      },
+      success: true as const,
+      data: { incidentCount, completedTrainings, openFindings },
     };
-  } catch (error: any) {
-    console.error("Calculate KPIs error:", error);
-    return { success: false, error: error.message || "Kunne ikke beregne KPIer" };
+  } catch (error) {
+    return failure(error, "Could not calculate KPIs");
   }
 }
-

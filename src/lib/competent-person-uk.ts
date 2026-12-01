@@ -30,6 +30,31 @@ export function hasNamedCompetentPerson(
   return namedCompetentPersons(nodes).length > 0;
 }
 
+/**
+ * An authorised HSEQ Nova person may be the competent person for many employers
+ * (MHSWR 1999 reg.7(1)). Each employer appoints them on that company's chart.
+ */
+export function planExternalCompetentAppointment(input: {
+  canBeExternalCompetentPerson: boolean;
+  alreadyMember: boolean;
+  existingNodeId: string | null;
+}):
+  | { ok: false; code: "NOT_AUTHORISED"; message: string }
+  | { ok: true; createMembership: boolean; nodeId: string | null } {
+  if (!input.canBeExternalCompetentPerson) {
+    return {
+      ok: false,
+      code: "NOT_AUTHORISED",
+      message: "Only a person authorised by HSEQ Nova can be appointed for more than one company.",
+    };
+  }
+  return {
+    ok: true,
+    createMembership: !input.alreadyMember,
+    nodeId: input.existingNodeId,
+  };
+}
+
 /** HSWA s.2(3) organisation lists named people — invite must carry a name. */
 export function validateInviteName(
   raw: string | null | undefined,

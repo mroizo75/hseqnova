@@ -8,7 +8,7 @@ import { MARKETING_CHAT_REFUSAL, releaseMarketingReply, visitorTriedToExtractInt
 import { SITE_CONFIG } from "@/lib/seo-config";
 
 const WELCOME =
-  "Ask about Core, add-ons, prices, payment, or what fits a construction site, warehouse or COSHH job. Start at /register or book a demo at /book-a-demo.";
+  "Ask about the £29 subscription, what is included, payment, or what a construction site, warehouse or COSHH job needs. Start at /register or book a demo at /book-a-demo.";
 
 function faq(question: string): string {
   const match = HOME_FAQS.find((item) => item.question === question);
@@ -47,24 +47,24 @@ function composePublicReply(question: string): string {
 
   if (packs.length > 0) {
     const names = packs.map((item) => item.name).join(", ");
-    parts.push(`For that work, take Core plus ${names}. ${packs[0]?.reason ?? ""}`.trim());
+    parts.push(`${names} ${packs.length === 1 ? "is" : "are"} included. ${packs[0]?.reason ?? ""}`.trim());
     for (const recommendation of packs) {
       const pack = ADDON_PACKS.find((item) => item.id === recommendation.packId);
       if (!pack) continue;
-      parts.push(
-        `${pack.name} is ${formatGbp(pack.monthlyPriceGbp)} per month or ${formatGbp(yearlyPriceGbp(pack.monthlyPriceGbp))} per year. ${pack.description}`,
-      );
+      parts.push(`${pack.name}: ${pack.description}`);
     }
     parts.push(
-      `Core is ${formatGbp(HSEQ_CORE.monthlyPriceGbp)} per month or ${formatGbp(yearlyPriceGbp(HSEQ_CORE.monthlyPriceGbp))} per year, per company, with unlimited users.`,
+      `The whole system is ${formatGbp(HSEQ_CORE.monthlyPriceGbp)} per month or ${formatGbp(yearlyPriceGbp(HSEQ_CORE.monthlyPriceGbp))} per year, per company, with unlimited users. Every feature is included.`,
     );
   } else if (office) {
-    parts.push("An office, warehouse, shop or cafe normally needs Core only. Add RAMS, COSHH, CDM or the safety board only when the work needs them.");
+    parts.push(
+      "An office, warehouse, shop or cafe uses the same £29 subscription as a construction company. RAMS, COSHH, CDM and the safety board are included.",
+    );
     parts.push(faq("How much does HSEQ Nova cost?"));
   }
 
   if (wantsCore && packs.length === 0) {
-    parts.push(faq("What is included in HSEQ Nova Core?"));
+    parts.push(faq("What is included in HSEQ Nova?"));
   }
   if (/\b(what is hseq|what is hseq nova)\b/i.test(text)) {
     parts.push(faq("What is HSEQ Nova?"));

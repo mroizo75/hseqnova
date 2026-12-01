@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import {
   ADDON_PACKS,
@@ -32,18 +31,14 @@ export function SubscribeForm({
   companyName,
   trialEndsAt,
   expired,
-  defaultAddonIds,
   cancelled = false,
 }: SubscribeFormProps) {
-  const [addonIds, setAddonIds] = useState<AddonPackId[]>(defaultAddonIds);
   const [billingMethod, setBillingMethod] = useState<SignupBillingMethod>("CARD");
   const [billingInterval, setBillingInterval] = useState<"month" | "year">("month");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const monthlyExVat =
-    HSEQ_CORE.monthlyPriceGbp +
-    ADDON_PACKS.filter((pack) => addonIds.includes(pack.id)).reduce((sum, pack) => sum + pack.monthlyPriceGbp, 0);
+  const monthlyExVat = HSEQ_CORE.monthlyPriceGbp;
   const yearlyExVat = yearlyPriceGbp(monthlyExVat);
   const billedExVat = billingInterval === "year" ? yearlyExVat : monthlyExVat;
 
@@ -56,16 +51,12 @@ export function SubscribeForm({
     });
   }, [trialEndsAt]);
 
-  function toggleAddon(id: AddonPackId, checked: boolean) {
-    setAddonIds((current) => (checked ? [...current, id] : current.filter((item) => item !== id)));
-  }
-
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
     setLoading(true);
     const result = await startDemoConversionCheckout({
-      addonIds,
+      addonIds: ADDON_PACKS.map((pack) => pack.id),
       billingMethod,
       billingInterval,
     });
@@ -84,10 +75,10 @@ export function SubscribeForm({
           <CardTitle>Subscribe — {companyName}</CardTitle>
           <CardDescription>
             {expired
-              ? "The demo has ended. Choose Core plus add-ons and pay to restore access."
+              ? "The demo has ended. Pay £29 a month to restore access. Every feature is included."
               : endsLabel
-                ? `Demo access runs until ${endsLabel}. Subscribe now to keep the workspace without interruption.`
-                : "Choose Core plus add-ons and pay in Stripe."}
+                ? `Demo access runs until ${endsLabel}. Subscribe at £29 a month to keep the workspace. Every feature is included.`
+                : "Pay £29 a month in Stripe. Every feature is included."}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -97,22 +88,14 @@ export function SubscribeForm({
           <div className="rounded-lg border p-3">
             <p className="font-medium">{HSEQ_CORE.name}</p>
             <p className="text-sm text-muted-foreground">
-              {formatGbp(HSEQ_CORE.monthlyPriceGbp)}/month · always included
+              {formatGbp(HSEQ_CORE.monthlyPriceGbp)}/month · every feature included
             </p>
           </div>
           {ADDON_PACKS.map((pack) => (
-            <label key={pack.id} className="flex cursor-pointer items-start gap-3 rounded-lg border p-3">
-              <Checkbox
-                checked={addonIds.includes(pack.id)}
-                onCheckedChange={(checked) => toggleAddon(pack.id, checked === true)}
-              />
-              <span>
-                <span className="font-medium">{pack.name}</span>
-                <span className="block text-sm text-muted-foreground">
-                  {pack.description} · {formatGbp(pack.monthlyPriceGbp)}/month
-                </span>
-              </span>
-            </label>
+            <div key={pack.id} className="rounded-lg border p-3">
+              <p className="font-medium">{pack.name}</p>
+              <p className="text-sm text-muted-foreground">{pack.description} · included</p>
+            </div>
           ))}
           <div className="space-y-2">
             <Label>Billing</Label>

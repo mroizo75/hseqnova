@@ -2,7 +2,6 @@ import {
   ADDON_PACKS,
   HSEQ_CORE,
   catalogStripePriceEnv,
-  getAddonPack,
   stripePriceIdFromEnv,
   type AddonPackId,
   type BillingInterval,
@@ -86,26 +85,16 @@ export function parseSignupCheckoutMetadata(
 }
 
 export function resolveSignupPriceIds(
-  addonIds: Iterable<string>,
+  _addonIds: Iterable<string>,
   billingInterval: SignupBillingInterval = "month",
   lookup: SignupPriceLookup = stripePriceIdFromEnv,
 ): { priceIds: string[]; missing: string[] } {
-  const packs = parseSignupAddonIds([...addonIds]).map((id) => getAddonPack(id)!);
-  const envNames = [
-    catalogStripePriceEnv(HSEQ_CORE, billingInterval),
-    ...packs.map((pack) => catalogStripePriceEnv(pack, billingInterval)),
-  ];
-  const priceIds: string[] = [];
-  const missing: string[] = [];
-  for (const envName of envNames) {
-    const priceId = lookup(envName);
-    if (priceId) {
-      priceIds.push(priceId);
-    } else {
-      missing.push(envName);
-    }
+  const envName = catalogStripePriceEnv(HSEQ_CORE, billingInterval);
+  const priceId = lookup(envName);
+  if (!priceId) {
+    return { priceIds: [], missing: [envName] };
   }
-  return { priceIds, missing };
+  return { priceIds: [priceId], missing: [] };
 }
 
 export type SignupTenantGate = {

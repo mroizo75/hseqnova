@@ -3,7 +3,7 @@
  * Håndterer logikk for abonnements-pakker og brukerbegrensninger
  * 
  * Ny prismodell (kun software):
- * - 12 mnd binding: 300 kr/mnd (3600 kr/år)
+ * - £29 a month, or £313.20 a year. Every feature is included.
  * 
  * Alle planer inkluderer ubegrenset antall brukere.
  */
@@ -32,20 +32,20 @@ export interface BindingPricing {
 export const BINDING_PRICES: Record<BindingPeriod, BindingPricing> = {
   none: {
     period: "none",
-    monthlyPrice: 300,
-    yearlyPrice: 3600,
+    monthlyPrice: 29,
+    yearlyPrice: 313.2,
     name: "12 mnd binding",
   },
   "1year": {
     period: "1year",
-    monthlyPrice: 300,
-    yearlyPrice: 3600,
+    monthlyPrice: 29,
+    yearlyPrice: 313.2,
     name: "12 mnd binding",
   },
   "2year": {
     period: "2year",
-    monthlyPrice: 300,
-    yearlyPrice: 3600,
+    monthlyPrice: 29,
+    yearlyPrice: 313.2,
     name: "12 mnd binding",
   },
 };
@@ -60,8 +60,8 @@ export function getSubscriptionLimits(tier: PricingTier | null): SubscriptionLim
   // og ubegrenset brukere
   const defaultLimits: SubscriptionLimits = {
     maxUsers: 999,
-    price: 3600,
-    monthlyPrice: 300,
+    price: 313.2,
+    monthlyPrice: 29,
     name: "HSEQ Nova Software",
     description: "Ubegrenset brukere inkludert",
   };

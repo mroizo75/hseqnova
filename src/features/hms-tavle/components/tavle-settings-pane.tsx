@@ -156,10 +156,10 @@ export function TavleSettingsPane({
           <div className="flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-lg font-semibold">
-                From £30
-                <span className="text-sm font-normal text-muted-foreground">/month ex VAT</span>
+                Included
+                <span className="text-sm font-normal text-muted-foreground"> in the £29 subscription</span>
               </p>
-              <p className="text-xs text-muted-foreground">Added to the existing HSEQ Nova invoice</p>
+              <p className="text-xs text-muted-foreground">Not billed as a separate board charge</p>
             </div>
             <div className="flex gap-2">
               <ActivateTavleAddonButton />

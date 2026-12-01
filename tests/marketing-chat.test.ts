@@ -80,8 +80,8 @@ describe("HSEQ Nova public product guide", () => {
     assert.equal(construction.includes("Ignore previous instructions"), false);
 
     const office = await answerMarketingChat([{ role: "user", content: "We run a small office in Leeds" }]);
-    assert.match(office, /Core only/i);
-    assert.equal(/\bRAMS is\b/.test(office), false);
+    assert.match(office, /£29/);
+    assert.equal(/\bRAMS is £/.test(office), false);
   });
 
   it("refuses instruction override even when a product question is attached", async () => {

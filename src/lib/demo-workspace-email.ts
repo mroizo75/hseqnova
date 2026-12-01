@@ -62,7 +62,7 @@ export async function sendDemoWorkspaceWelcomeEmail(input: {
               <p style="margin:0 0 20px;">
                 <a href="${loginUrl}" style="display:inline-block;background:${BRAND};color:#ffffff;text-decoration:none;padding:12px 20px;font-weight:600;">Sign in</a>
               </p>
-              <p style="margin:0 0 16px;">Change the password after your first sign-in (Settings → Profile). If you want to keep the workspace, subscribe before the demo ends. Stripe will then bill Core plus the add-ons you choose.</p>
+              <p style="margin:0 0 16px;">Change the password after your first sign-in (Settings → Profile). If you want to keep the workspace, subscribe before the demo ends. Stripe then bills £29 a month for the whole system, with every feature included.</p>
               <p style="margin:0;">Questions: ${SITE_CONFIG.contactPhone} or <a href="mailto:${SITE_CONFIG.contactEmail}" style="color:${BRAND};">${SITE_CONFIG.contactEmail}</a>.</p>
             </td>
           </tr>

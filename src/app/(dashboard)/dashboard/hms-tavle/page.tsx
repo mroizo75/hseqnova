@@ -313,18 +313,18 @@ export default async function HmsTavleOversiktPage() {
           {[
             {
               icon: Monitor,
-              title: "Simple – £30/month",
-              desc: "Contact details, CDM 2015 link, document hub. Ideal for simple projects.",
+              title: "Included in £29/month",
+              desc: "Contact details, CDM 2015 link and the document hub.",
             },
             {
               icon: QrCode,
-              title: "Standard – £45/month",
+              title: "Site access",
               desc: "All sections, subcontractor portal for submissions without an account, QR check-in.",
             },
             {
               icon: CheckCircle2,
-              title: "Advanced – £60/month",
-              desc: "Kiosk mode, AI insight, legal checklist, unlimited boards.",
+              title: "Kiosk",
+              desc: "Kiosk mode, legal checklist and unlimited boards. No extra charge.",
             },
           ].map((plan) => (
             <Card key={plan.title}>

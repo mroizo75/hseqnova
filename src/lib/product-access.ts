@@ -6,6 +6,8 @@ export type ProductAccessTenant = {
   status?: string | null;
   registrationType?: string | null;
   trialEndsAt?: string | Date | null;
+  /** Invoice or seeded subscription with no Stripe customer. Does not override a failed card. */
+  hasActiveLocalSubscription?: boolean;
 };
 
 export type PaymentSnapshot = {
@@ -47,6 +49,9 @@ export function decideProductAccess(
 ): ProductAccess {
   if (tenant.status === "CANCELLED") return "suspended";
   if (isOpenDemo(tenant, nowMs)) return "ok";
+  if (tenant.hasActiveLocalSubscription && !payment.stripeStatus) {
+    return tenant.status === "SUSPENDED" ? "suspended" : "ok";
+  }
   if (!hasCurrentPayment(payment, nowMs)) return "pay";
   if (tenant.status === "SUSPENDED") return "suspended";
   return "ok";
@@ -56,5 +61,6 @@ export type BillingMark = "paid" | "unpaid" | "demo";
 
 export function billingMark(tenant: ProductAccessTenant, payment: PaymentSnapshot, nowMs = Date.now()): BillingMark {
   if (isOpenDemo(tenant, nowMs)) return "demo";
+  if (tenant.hasActiveLocalSubscription && !payment.stripeStatus) return "paid";
   return hasCurrentPayment(payment, nowMs) ? "paid" : "unpaid";
 }
