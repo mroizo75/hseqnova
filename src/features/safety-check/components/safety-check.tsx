@@ -382,7 +382,7 @@ function DetailsStep({
           />
           <span>
             I agree that HSEQ Nova may email me about this safety check and contact me to discuss the results. See our{" "}
-            <a href="/personvern" className="underline underline-offset-2">
+            <a href="/privacy" className="underline underline-offset-2">
               privacy policy
             </a>
             .

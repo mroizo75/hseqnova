@@ -18,7 +18,7 @@ import {
 } from "@/lib/billing-catalog";
 
 export const metadata: Metadata = {
-  title: PAGE_METADATA.priser.title,
+  title: { absolute: PAGE_METADATA.priser.title },
   description: PAGE_METADATA.priser.description,
   alternates: { canonical: getCanonicalUrl("/pricing") },
   robots: ROBOTS_CONFIG,

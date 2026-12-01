@@ -2,10 +2,25 @@
  * HSEQ Nova SEO configuration for the UK product.
  */
 
-const rawBaseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://hseqnova.co.uk";
-const normalizedBaseUrl = (
-  rawBaseUrl.startsWith("http") ? rawBaseUrl : `https://${rawBaseUrl}`
-).replace(/\/+$/, "");
+const CANONICAL_ORIGIN = "https://www.hseqnova.co.uk";
+
+/** One public host. Apex and a missing scheme both become the www origin. Localhost is left alone. */
+export function canonicalSiteOrigin(raw: string | undefined): string {
+  const value = raw?.trim() || CANONICAL_ORIGIN;
+  const withProtocol = (value.startsWith("http") ? value : `https://${value}`).replace(/\/+$/, "");
+  try {
+    const url = new URL(withProtocol);
+    if (url.hostname === "hseqnova.co.uk") {
+      url.protocol = "https:";
+      url.hostname = "www.hseqnova.co.uk";
+    }
+    return url.origin;
+  } catch {
+    return CANONICAL_ORIGIN;
+  }
+}
+
+const normalizedBaseUrl = canonicalSiteOrigin(process.env.NEXT_PUBLIC_APP_URL);
 
 export const SITE_CONFIG = {
   name: "HSEQ Nova",
@@ -157,7 +172,7 @@ export const PAGE_METADATA = {
     keywords: "health and safety policy software, HSWA s.2(3), written safety policy, living policy document",
   },
   software: {
-    title: "Health and Safety Software for UK Employers | HSEQ Nova",
+    title: "HSEQ Software Built for UK Health and Safety Law | HSEQ Nova",
     description: "HSEQ software built for HSWA, MHSWR, RIDDOR, COSHH and CDM 2015. £29 a month includes every feature, with unlimited users.",
     keywords: "health and safety software UK, HSEQ software, workplace safety management, CHAS evidence, Constructionline, SSIP",
   },

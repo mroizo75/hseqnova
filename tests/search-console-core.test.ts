@@ -103,7 +103,7 @@ describe("resolveSitemapUrl", () => {
   it("falls back to the property domain when running on localhost", () => {
     assert.equal(
       resolveSitemapUrl("http://localhost:3000", "sc-domain:hseqnova.co.uk"),
-      "https://hseqnova.co.uk/sitemap.xml"
+      "https://www.hseqnova.co.uk/sitemap.xml"
     );
   });
 });

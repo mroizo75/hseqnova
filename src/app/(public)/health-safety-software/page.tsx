@@ -30,7 +30,7 @@ import {
   SITE_CONFIG,
 } from "@/lib/seo-config";
 
-const PAGE_TITLE = "Health and Safety Software for UK Employers | HSEQ Nova";
+const PAGE_TITLE = "HSEQ Software Built for UK Health and Safety Law | HSEQ Nova";
 const PAGE_DESCRIPTION =
   "HSEQ software built around UK duties: HSWA, MHSWR, RIDDOR, COSHH, CDM 2015 and the Fire Safety Order. £29 a month includes every feature, with unlimited users.";
 const PAGE_PATH = "/health-safety-software";
@@ -38,7 +38,7 @@ const PAGE_KEYWORDS =
   "health and safety software UK, HSEQ software, H&S software for employers, HSWA software, RIDDOR software, CHAS evidence, Constructionline, SSIP, SafeContractor, ISO 45001 software";
 
 export const metadata: Metadata = {
-  title: PAGE_TITLE,
+  title: { absolute: PAGE_TITLE },
   description: PAGE_DESCRIPTION,
   keywords: PAGE_KEYWORDS,
   alternates: { canonical: getCanonicalUrl(PAGE_PATH) },

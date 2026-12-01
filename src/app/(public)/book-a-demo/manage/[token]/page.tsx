@@ -3,7 +3,7 @@ import { PAGE_METADATA, getCanonicalUrl, ROBOTS_CONFIG } from "@/lib/seo-config"
 import { ManageDemoClient } from "@/features/demo-booking/components/manage-demo-client";
 
 export const metadata: Metadata = {
-  title: "Manage your demo | HSEQ Nova",
+  title: { absolute: "Manage your demo | HSEQ Nova" },
   description: PAGE_METADATA.bookDemo.description,
   alternates: { canonical: getCanonicalUrl("/book-a-demo") },
   robots: { index: false, follow: false },

@@ -35,7 +35,7 @@ const PAGE_DESCRIPTION =
   "Carry out COSHH assessments, manage safety data sheets and keep health records for 40 years. COSHH is included in HSEQ Nova at £29/month — built for the Control of Substances Hazardous to Health Regulations 2002.";
 
 export const metadata: Metadata = {
-  title: PAGE_TITLE,
+  title: { absolute: PAGE_TITLE },
   description: PAGE_DESCRIPTION,
   keywords:
     "COSHH assessment software, COSHH 2002, hazardous substances software UK, safety data sheet management, SDS management software, health surveillance records, COSHH register, exposure register, occupational health records 40 years",

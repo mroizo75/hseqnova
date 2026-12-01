@@ -1,6 +1,5 @@
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 
-/** Not offered in the UK product. */
 export default function Page() {
-  redirect("/");
+  permanentRedirect("/health-safety-software");
 }

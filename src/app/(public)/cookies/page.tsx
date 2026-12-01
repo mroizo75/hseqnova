@@ -12,7 +12,7 @@ const description =
   "How HSEQ Nova uses cookies. PECR-compliant overview of essential, functional, analytics and marketing cookies. Manage your cookie preferences.";
 
 export const metadata: Metadata = {
-  title,
+  title: { absolute: title },
   description,
   robots: ROBOTS_CONFIG,
   alternates: {

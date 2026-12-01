@@ -35,7 +35,7 @@ const PAGE_KEYWORDS =
   "digital safety board, site safety board, construction site board, CDM 2015 site information, digital site induction, site gate board, F10 notice board, QR site access";
 
 export const metadata: Metadata = {
-  title: PAGE_TITLE,
+  title: { absolute: PAGE_TITLE },
   description: PAGE_DESCRIPTION,
   keywords: PAGE_KEYWORDS,
   alternates: { canonical: getCanonicalUrl(PAGE_PATH) },

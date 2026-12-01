@@ -78,7 +78,7 @@ export function CreateDemoOrganisationForm() {
         <CardHeader>
           <CardTitle>Company</CardTitle>
           <CardDescription>
-            Creates a time-limited workspace. The client signs in and tries the product. They subscribe and pay
+            Creates a time-limited login. The company signs in and uses the software. They subscribe and pay
             in Stripe if they want to keep it.
           </CardDescription>
         </CardHeader>
@@ -176,7 +176,7 @@ export function CreateDemoOrganisationForm() {
 
       <Button type="submit" disabled={loading}>
         {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-        Create demo and email login
+        Create login and email it
       </Button>
     </form>
   );

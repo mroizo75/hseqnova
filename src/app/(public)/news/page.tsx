@@ -29,7 +29,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const path = pageHref(NEWS_BASE_PATH, page);
 
   return {
-    title,
+    title: { absolute: title },
     description: PAGE_DESCRIPTION,
     alternates: {
       canonical: getCanonicalUrl(path),

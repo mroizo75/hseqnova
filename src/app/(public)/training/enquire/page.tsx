@@ -14,7 +14,7 @@ const PAGE_DESCRIPTION =
   "Request work at height, MEWP, pallet truck or scaffold training. We confirm the date, invoice in pounds, and contact you before the competence record expires.";
 
 export const metadata: Metadata = {
-  title: PAGE_TITLE,
+  title: { absolute: PAGE_TITLE },
   description: PAGE_DESCRIPTION,
   alternates: { canonical: getCanonicalUrl("/training/enquire") },
   robots: ROBOTS_CONFIG,

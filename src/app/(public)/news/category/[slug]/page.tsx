@@ -34,7 +34,10 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const [{ slug }, { page: rawPage }] = await Promise.all([params, searchParams]);
   const category = await loadCategory(slug);
   if (!category) {
-    return { title: `Category not found | ${SITE_CONFIG.name}`, robots: { index: false, follow: true } };
+    return {
+      title: { absolute: `Category not found | ${SITE_CONFIG.name}` },
+      robots: { index: false, follow: true },
+    };
   }
 
   const page = parsePageParam(rawPage) ?? 1;
@@ -44,7 +47,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const path = pageHref(categoryPath(category.slug), page);
 
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: { canonical: getCanonicalUrl(path) },
     robots: ROBOTS_CONFIG,

@@ -12,7 +12,7 @@ const pageTitle = PAGE_METADATA.safetyCheck.title;
 const pageDescription = PAGE_METADATA.safetyCheck.description;
 
 export const metadata: Metadata = {
-  title: pageTitle,
+  title: { absolute: pageTitle },
   description: pageDescription,
   alternates: { canonical: getCanonicalUrl("/free-safety-check") },
   robots: ROBOTS_CONFIG,

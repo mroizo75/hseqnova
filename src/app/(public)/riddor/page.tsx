@@ -32,7 +32,7 @@ const PAGE_DESCRIPTION =
   "Record workplace accidents in a digital accident book that meets the Social Security (Claims & Payments) Regulations 1979. Auto-classify RIDDOR 2013 events with the correct reporting deadline — without delay, 10 days or 15 days.";
 
 export const metadata: Metadata = {
-  title: PAGE_TITLE,
+  title: { absolute: PAGE_TITLE },
   description: PAGE_DESCRIPTION,
   keywords:
     "digital accident book, RIDDOR reporting software, RIDDOR 2013, accident book software UK, near miss reporting, specified injury reporting, over seven day injury, dangerous occurrence reporting, workplace accident reporting",

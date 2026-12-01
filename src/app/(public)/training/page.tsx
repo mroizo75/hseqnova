@@ -25,7 +25,7 @@ const PAGE_DESCRIPTION =
   "Competence training for work at height, mobile elevating work platforms, pallet trucks and prefabricated scaffold. No card scheme and no licensed training approval — delivered in English and recorded in HSEQ Nova.";
 
 export const metadata: Metadata = {
-  title: PAGE_TITLE,
+  title: { absolute: PAGE_TITLE },
   description: PAGE_DESCRIPTION,
   keywords:
     "work at height training, fall protection training UK, MEWP training without IPAF, pallet truck training, scaffold training up to 9 metres, PUWER training, work equipment competence",

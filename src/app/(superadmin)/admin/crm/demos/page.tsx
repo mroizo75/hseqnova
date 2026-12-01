@@ -29,14 +29,18 @@ export default async function CrmDemosPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Demo bookings</h1>
-        <p className="text-muted-foreground">
-          Meetings booked from the public calendar. To give a company a login and try the product, create a{" "}
-          <Link className="underline" href="/admin/tenants/demo">
-            demo workspace
-          </Link>
-          .
-        </p>
+        <h1 className="text-3xl font-bold">Product demos</h1>
+        <div className="mt-3 max-w-2xl rounded-lg border border-sky-300 bg-sky-50 px-4 py-3 text-sm text-sky-950">
+          <p className="font-medium">These are meetings to show the product.</p>
+          <p className="mt-1">
+            Someone booked a time on the public calendar. They do not get a login from this list. To give them
+            access to the software, use{" "}
+            <Link className="underline" href="/admin/tenants/demo">
+              Software access
+            </Link>
+            .
+          </p>
+        </div>
       </div>
       <Card>
         <CardHeader>

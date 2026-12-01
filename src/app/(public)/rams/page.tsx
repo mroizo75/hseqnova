@@ -34,7 +34,7 @@ const PAGE_DESCRIPTION =
   "Create task-level risk assessments and method statements linked to live projects. RAMS is included in HSEQ Nova at £29/month — built for MHSWR 1999 and CDM 2015 construction duties.";
 
 export const metadata: Metadata = {
-  title: PAGE_TITLE,
+  title: { absolute: PAGE_TITLE },
   description: PAGE_DESCRIPTION,
   keywords:
     "RAMS software, risk assessment and method statement, RAMS construction, MHSWR 1999 risk assessment, CDM 2015 RAMS, method statement software UK, site-specific risk assessment, task risk assessment software",

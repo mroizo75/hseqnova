@@ -17,7 +17,7 @@ const pageDescription =
   "Meet the team behind HSEQ Nova – HSEQ experts, sales and health & safety leaders helping UK businesses with safety and quality.";
 
 export const metadata: Metadata = {
-  title: pageTitle,
+  title: { absolute: pageTitle },
   description: pageDescription,
   alternates: { canonical: getCanonicalUrl("/team") },
   robots: ROBOTS_CONFIG,

@@ -298,7 +298,7 @@ export function CookieConsent() {
               cookie policy
             </Link>
             {" "}and{" "}
-            <Link href="/personvern" className="text-green-700 dark:text-green-400 hover:underline font-medium">
+            <Link href="/privacy" className="text-green-700 dark:text-green-400 hover:underline font-medium">
               privacy notice
             </Link>
             {" "}for more information.

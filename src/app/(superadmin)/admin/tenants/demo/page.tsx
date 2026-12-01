@@ -8,7 +8,7 @@ import { CreateDemoOrganisationForm } from "@/features/admin/components/create-d
 import { SessionUser } from "@/types";
 
 export const metadata = {
-  title: "Create demo workspace | HSEQ Nova Admin",
+  title: "Software access | HSEQ Nova Admin",
 };
 
 export default async function CreateDemoPage() {
@@ -27,11 +27,18 @@ export default async function CreateDemoPage() {
             Back to organisations
           </Button>
         </Link>
-        <h1 className="text-3xl font-bold">Create demo workspace</h1>
-        <p className="text-muted-foreground">
-          Only staff in /admin can create demos. Choose the packs the company should try. After the demo they
-          subscribe and pay in Stripe if they want to keep the workspace.
-        </p>
+        <h1 className="text-3xl font-bold">Give access to the software</h1>
+        <div className="mt-3 max-w-2xl rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-950">
+          <p className="font-medium">This sends a login.</p>
+          <p className="mt-1">
+            The company can sign in and use HSEQ Nova for a limited time. This is not a meeting. To show the
+            product on a call, use{" "}
+            <Link href="/admin/crm/demos" className="underline">
+              Product demos
+            </Link>
+            .
+          </p>
+        </div>
       </div>
       <CreateDemoOrganisationForm />
     </div>

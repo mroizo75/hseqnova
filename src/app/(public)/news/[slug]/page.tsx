@@ -25,7 +25,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const article = await loadArticle(slug);
   if (!article) {
-    return { title: `Article not found | ${SITE_CONFIG.name}`, robots: { index: false, follow: true } };
+    return {
+      title: { absolute: `Article not found | ${SITE_CONFIG.name}` },
+      robots: { index: false, follow: true },
+    };
   }
 
   const title = articleSeoTitle(article);
@@ -36,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : undefined;
 
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: { canonical: url },
     robots: ROBOTS_CONFIG,

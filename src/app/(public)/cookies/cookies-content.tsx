@@ -409,7 +409,7 @@ export function CookiesContent() {
               </p>
               <p className="text-sm text-muted-foreground mt-2">
                 For details on how we handle your personal data, see our{" "}
-                <a href="/personvern" className="text-primary hover:underline">
+                <a href="/privacy" className="text-primary hover:underline">
                   Privacy Policy
                 </a>
                 .

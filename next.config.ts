@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { LEGACY_PUBLIC_REDIRECTS } from "./src/lib/seo-redirects";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
@@ -24,51 +25,15 @@ const nextConfig: NextConfig = {
       { source, destination: "/dashboard", permanent: false },
       { source: `${source}/:path*`, destination: "/dashboard", permanent: false },
     ];
-    const toHome = (source: string) => [
-      { source, destination: "/", permanent: true },
-      { source: `${source}/:path*`, destination: "/", permanent: true },
-    ];
-
     return [
       // Social quiz (Netlify). Temporary while the video is live; sign-ups stay on Make.
       { source: "/talks", destination: "https://hseqnova-talks.netlify.app", permanent: false },
-      { source: "/priser", destination: "/pricing", permanent: true },
-      { source: "/registrer-bedrift", destination: "/register", permanent: true },
-      { source: "/registrer-bedrift/:path*", destination: "/register", permanent: true },
-      { source: "/digital-hms-tavle", destination: "/digital-safety-board", permanent: true },
-      { source: "/digital-hms-tavle-hotell", destination: "/digital-safety-board", permanent: true },
-      { source: "/hms-handbok", destination: "/health-and-safety-policy", permanent: true },
+      ...LEGACY_PUBLIC_REDIRECTS,
       {
         source: "/dashboard/hms-handbok",
         destination: "/dashboard/health-safety-policy",
         permanent: true,
       },
-      { source: "/hms-system", destination: "/health-safety-software", permanent: true },
-      { source: "/hms-system/:path*", destination: "/health-safety-software", permanent: true },
-      { source: "/gratis-hms-system", destination: "/register", permanent: true },
-      { source: "/gratis-hms-system/:path*", destination: "/register", permanent: true },
-      ...toHome("/komplett-pakke"),
-      ...toHome("/bedriftshelsetjeneste"),
-      ...toHome("/bransjer"),
-      { source: "/blogg", destination: "/news", permanent: true },
-      { source: "/blogg/:path*", destination: "/news", permanent: true },
-      { source: "/blog", destination: "/news", permanent: true },
-      ...toHome("/varsling"),
-      ...toHome("/hms-kurs"),
-      ...toHome("/hms-statistikk"),
-      ...toHome("/hms-lover-regler"),
-      ...toHome("/hva-er-hms-nova"),
-      ...toHome("/anmeldelser"),
-      ...toHome("/vernerunde-guide"),
-      ...toHome("/risikovurdering-mal"),
-      ...toHome("/iso-9001-sjekkliste"),
-      ...toHome("/tavle-registrering"),
-      { source: "/beste-hms-system-bygg", destination: "/", permanent: true },
-      { source: "/beste-hms-system-helse", destination: "/", permanent: true },
-      { source: "/beste-hms-system-transport", destination: "/", permanent: true },
-      { source: "/beste-hms-system-kontor", destination: "/", permanent: true },
-      { source: "/beste-hms-system-sma-bedrifter", destination: "/", permanent: true },
-      { source: "/beste-hms-system-iso-9001", destination: "/", permanent: true },
       { source: "/dashboard/procedures", destination: "/dashboard/documents", permanent: false },
       { source: "/dashboard/procedures/:path*", destination: "/dashboard/documents", permanent: false },
       { source: "/dashboard/rutiner", destination: "/dashboard/documents", permanent: false },

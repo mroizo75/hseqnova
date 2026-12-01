@@ -36,7 +36,7 @@ const PAGE_KEYWORDS =
   "health and safety policy, HSWA s.2(3), written safety policy, health and safety policy software, living policy, statement of intent, organisation and arrangements, H&S policy UK";
 
 export const metadata: Metadata = {
-  title: PAGE_TITLE,
+  title: { absolute: PAGE_TITLE },
   description: PAGE_DESCRIPTION,
   keywords: PAGE_KEYWORDS,
   alternates: { canonical: getCanonicalUrl(PAGE_PATH) },

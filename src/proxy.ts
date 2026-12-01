@@ -52,7 +52,23 @@ const applySecurityHeaders = (response: NextResponse): NextResponse => {
   return response;
 };
 
+function redirectToCanonicalHost(request: NextRequest): NextResponse | null {
+  if (request.nextUrl.hostname.toLowerCase() !== "hseqnova.co.uk") {
+    return null;
+  }
+  const url = request.nextUrl.clone();
+  url.protocol = "https:";
+  url.hostname = "www.hseqnova.co.uk";
+  url.port = "";
+  return NextResponse.redirect(url, 308);
+}
+
 export async function proxy(request: NextRequest) {
+  const canonicalHost = redirectToCanonicalHost(request);
+  if (canonicalHost) {
+    return applySecurityHeaders(canonicalHost);
+  }
+
   const { updateSession } = await import("@/lib/supabase/middleware");
   await updateSession(request);
 

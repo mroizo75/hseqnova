@@ -301,7 +301,7 @@ export function RegisterForm({ mode, cancelled = false, prefillEmail = "" }: Reg
             />
             <span>
               I accept the{" "}
-              <Link href="/vilkar" className="underline">
+              <Link href="/terms" className="underline">
                 terms
               </Link>{" "}
               and understand this is a {billingInterval === "year" ? "yearly" : "monthly"} subscription.

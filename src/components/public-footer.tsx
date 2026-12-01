@@ -21,8 +21,8 @@ const COMPANY_LINKS = [
   { href: "/book-a-demo", label: "Book a demo" },
   { href: "/free-safety-check", label: "Free safety check" },
   { href: "/contact", label: "Contact" },
-  { href: "/personvern", label: "Privacy policy" },
-  { href: "/vilkar", label: "Terms of service" },
+  { href: "/privacy", label: "Privacy policy" },
+  { href: "/terms", label: "Terms of service" },
   { href: "/cookies", label: "Cookie policy" },
 ] as const;
 
@@ -158,10 +158,10 @@ export function PublicFooter() {
             &copy; {new Date().getFullYear()} {SITE_CONFIG.name}. All rights reserved.
           </p>
           <div className="flex gap-6 mt-4 md:mt-0">
-            <Link href="/personvern" className="hover:text-foreground transition-colors">
+            <Link href="/privacy" className="hover:text-foreground transition-colors">
               Privacy
             </Link>
-            <Link href="/vilkar" className="hover:text-foreground transition-colors">
+            <Link href="/terms" className="hover:text-foreground transition-colors">
               Terms
             </Link>
             <Link href="/cookies" className="hover:text-foreground transition-colors">

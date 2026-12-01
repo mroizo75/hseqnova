@@ -106,7 +106,8 @@ export function resolveSearchConsoleProperty(siteUrl: string, override: string |
 export function resolveSitemapUrl(siteUrl: string, property: string): string {
   const domain = property.startsWith("sc-domain:") ? property.slice("sc-domain:".length) : new URL(property).hostname;
   const siteHost = new URL(siteUrl).hostname;
-  const origin = siteHost === domain || siteHost.endsWith(`.${domain}`) ? siteUrl : `https://${domain}`;
+  const onProperty = siteHost === domain || siteHost.endsWith(`.${domain}`);
+  const origin = onProperty ? siteUrl : `https://www.${domain}`;
   return `${origin.replace(/\/+$/, "")}/sitemap.xml`;
 }
 

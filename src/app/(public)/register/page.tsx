@@ -19,7 +19,7 @@ const pageDescription =
   "Subscribe to HSEQ Nova for £29 a month. Every feature is included. Pay by card or Bacs Direct Debit.";
 
 export const metadata: Metadata = {
-  title: pageTitle,
+  title: { absolute: pageTitle },
   description: pageDescription,
   alternates: { canonical: getCanonicalUrl("/register") },
   robots: ROBOTS_CONFIG,

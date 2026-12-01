@@ -22,24 +22,16 @@ export default async function CrmDashboardPage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold">{allCrm ? "Sales CRM" : "My pipeline"}</h1>
+          <h1 className="text-3xl font-bold">{allCrm ? "Today" : "My work"}</h1>
           <p className="text-muted-foreground">
             {allCrm
-              ? "All UK leads, deals and follow-ups"
-              : "Deals assigned to you"}
+              ? "Open deals, pipeline value and follow-ups that are late"
+              : "Deals and follow-ups assigned to you"}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button asChild variant="outline" className="bg-transparent">
-            <Link href="/admin/crm/training">Training</Link>
-          </Button>
-          <Button asChild variant="outline" className="bg-transparent">
-            <Link href="/admin/crm/demos">Demos</Link>
-          </Button>
-          <Button asChild>
-            <Link href="/admin/crm/companies/new">Add company</Link>
-          </Button>
-        </div>
+        <Button asChild>
+          <Link href="/admin/crm/companies/new">Add company</Link>
+        </Button>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">

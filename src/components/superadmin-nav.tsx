@@ -19,11 +19,7 @@ import {
   Headphones,
   Scale,
   Menu,
-  Kanban,
   Briefcase,
-  ListTodo,
-  CalendarDays,
-  GraduationCap,
   Newspaper,
   LineChart,
   MonitorPlay,
@@ -39,15 +35,10 @@ type NavItem = {
 
 const allNavItems: NavItem[] = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
-  { href: "/admin/crm", label: "Sales", icon: Briefcase },
-  { href: "/admin/crm/pipeline", label: "Pipeline", icon: Kanban },
-  { href: "/admin/crm/companies", label: "Companies", icon: Building2 },
-  { href: "/admin/crm/tasks", label: "Tasks", icon: ListTodo },
-  { href: "/admin/crm/demos", label: "Demo bookings", icon: CalendarDays },
-  { href: "/admin/crm/training", label: "Training", icon: GraduationCap },
+  { href: "/admin/crm", label: "CRM", icon: Briefcase },
   { href: "/admin/support", label: "Support", icon: Headphones },
   { href: "/admin/tenants", label: "Organisations", icon: Building2 },
-  { href: "/admin/tenants/demo", label: "Demo workspace", icon: MonitorPlay },
+  { href: "/admin/tenants/demo", label: "Software access", icon: MonitorPlay },
   { href: "/admin/enterprises", label: "Enterprise", icon: Shield },
   { href: "/admin/invoices", label: "Invoices", icon: FileText },
   { href: "/admin/legal-references", label: "Legal register", icon: Scale },
@@ -92,9 +83,7 @@ function NavLinks({
         const isActive =
           item.href === "/admin"
             ? pathname === "/admin"
-            : item.href === "/admin/crm"
-              ? pathname === "/admin/crm"
-              : pathname === item.href || pathname.startsWith(`${item.href}/`);
+            : pathname === item.href || pathname.startsWith(`${item.href}/`);
         const showBadge = item.href === "/admin/support" && openSupportCount > 0;
         return (
           <Link

@@ -328,7 +328,7 @@ export function AdminCommandCentre({ data, operatorName, includeCommercial }: Pr
           <CardContent className="space-y-4">
             {includeCommercial && (
               <div className="space-y-2">
-                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Demos</p>
+                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Product demos</p>
                 {data.upcomingDemos.length === 0 ? (
                   <EmptyRow text="No demos booked ahead." />
                 ) : (
@@ -387,7 +387,7 @@ export function AdminCommandCentre({ data, operatorName, includeCommercial }: Pr
             <Shortcut href="/admin/tenants" icon={CheckCircle2} label="Open actions" hint={`${data.openActions} across tenants`} />
           )}
           {includeCommercial && (
-            <Shortcut href="/admin/crm/demos" icon={CalendarDays} label="Demos" hint={`${data.upcomingDemos.length} upcoming`} />
+            <Shortcut href="/admin/crm/demos" icon={CalendarDays} label="Product demos" hint={`${data.upcomingDemos.length} upcoming`} />
           )}
           {includeCommercial && (
             <Shortcut href="/admin/users" icon={Users} label="Users" hint={`${data.totalUsers} accounts`} />

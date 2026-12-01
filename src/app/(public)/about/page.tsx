@@ -29,7 +29,7 @@ const pageDescription =
   "HSEQ Nova is a new, purpose-built HSEQ platform for UK employers. Built around HSWA, MHSWR, RIDDOR, COSHH and CDM 2015 from the start — not translated from another market.";
 
 export const metadata: Metadata = {
-  title: pageTitle,
+  title: { absolute: pageTitle },
   description: pageDescription,
   alternates: { canonical: getCanonicalUrl("/about") },
   robots: ROBOTS_CONFIG,

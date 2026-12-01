@@ -28,7 +28,7 @@ export default async function TenantsPage() {
         </div>
         <div className="flex gap-2">
           <Button asChild variant="outline" className="bg-transparent">
-            <Link href="/admin/tenants/demo">Create demo</Link>
+            <Link href="/admin/tenants/demo">Give software access</Link>
           </Button>
           <Button asChild>
             <Link href="/admin/tenants/new">

@@ -25,7 +25,7 @@ const pageTitle = PAGE_METADATA.contact.title;
 const pageDescription = PAGE_METADATA.contact.description;
 
 export const metadata: Metadata = {
-  title: pageTitle,
+  title: { absolute: pageTitle },
   description: pageDescription,
   alternates: { canonical: getCanonicalUrl("/contact") },
   robots: ROBOTS_CONFIG,
