@@ -62,21 +62,22 @@ export function MeasurementForm({
 
     const result = await createMeasurement(data);
 
-    if (result.success) {
-      toast({
-        title: "✅ Måling registrert",
-        description: "KPI-verdien er oppdatert",
-        className: "bg-green-50 border-green-200",
-      });
-      setOpen(false);
-      router.refresh();
-    } else {
+    if (result.success === false) {
       toast({
         variant: "destructive",
         title: "Feil",
         description: result.error || "Kunne ikke registrere måling",
       });
+      setLoading(false);
+      return;
     }
+    toast({
+      title: "✅ Måling registrert",
+      description: "KPI-verdien er oppdatert",
+      className: "bg-green-50 border-green-200",
+    });
+    setOpen(false);
+    router.refresh();
 
     setLoading(false);
   };

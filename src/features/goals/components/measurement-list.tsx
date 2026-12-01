@@ -31,19 +31,20 @@ export function MeasurementList({ measurements, unit }: MeasurementListProps) {
 
     setLoading(id);
     const result = await deleteMeasurement(id);
-    if (result.success) {
-      toast({
-        title: "🗑️ Måling slettet",
-        description: "Målingen er fjernet",
-      });
-      router.refresh();
-    } else {
+    if (result.success === false) {
       toast({
         variant: "destructive",
         title: "Sletting feilet",
         description: result.error || "Kunne ikke slette måling",
       });
+      setLoading(null);
+      return;
     }
+    toast({
+      title: "🗑️ Måling slettet",
+      description: "Målingen er fjernet",
+    });
+    router.refresh();
     setLoading(null);
   };
 

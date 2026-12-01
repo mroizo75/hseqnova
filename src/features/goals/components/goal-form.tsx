@@ -86,21 +86,21 @@ export function GoalForm({ tenantId, users, goal, mode = "create" }: GoalFormPro
           ? await updateGoal({ id: goal.id, ...data })
           : await createGoal(data);
 
-      if (result.success) {
-        toast({
-          title: mode === "edit" ? "✅ Mål oppdatert" : "✅ Mål opprettet",
-          description: mode === "edit" ? "Endringene er lagret" : "Målet er opprettet",
-          className: "bg-green-50 border-green-200",
-        });
-        router.push("/dashboard/goals");
-        router.refresh();
-      } else {
+      if (result.success === false) {
         toast({
           variant: "destructive",
           title: "Feil",
           description: result.error || "Kunne ikke lagre mål",
         });
+        return;
       }
+      toast({
+        title: mode === "edit" ? "✅ Mål oppdatert" : "✅ Mål opprettet",
+        description: mode === "edit" ? "Endringene er lagret" : "Målet er opprettet",
+        className: "bg-green-50 border-green-200",
+      });
+      router.push("/dashboard/goals");
+      router.refresh();
     } catch (error) {
       toast({
         variant: "destructive",

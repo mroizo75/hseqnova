@@ -13,12 +13,15 @@ import {
 } from "@/features/goals/schemas/goal.schema";
 import type { GoalRow } from "@/server/queries/goals.queries";
 
-function failure(error: unknown, fallback: string) {
+type GoalFailure = { success: false; error: string };
+type GoalSuccess<T> = { success: true; data: T };
+
+function failure(error: unknown, fallback: string): GoalFailure {
   const message =
     error && typeof error === "object" && "message" in error
       ? String((error as { message: unknown }).message)
       : fallback;
-  return { success: false as const, error: message || fallback };
+  return { success: false, error: message || fallback };
 }
 
 function toIso(value: Date | null | undefined): string | null | undefined {
@@ -79,7 +82,7 @@ export async function getGoal(goalId: string) {
   }
 }
 
-export async function createGoal(input: Record<string, unknown>) {
+export async function createGoal(input: Record<string, unknown>): Promise<GoalSuccess<GoalRow> | GoalFailure> {
   try {
     const { userId, tenantId } = await getRequiredTenantContext();
     const validated = createGoalSchema.parse({
@@ -126,7 +129,7 @@ export async function createGoal(input: Record<string, unknown>) {
   }
 }
 
-export async function updateGoal(input: Record<string, unknown>) {
+export async function updateGoal(input: Record<string, unknown>): Promise<GoalSuccess<GoalRow> | GoalFailure> {
   try {
     const { userId, tenantId } = await getRequiredTenantContext();
     const validated = updateGoalSchema.parse({
@@ -172,7 +175,7 @@ export async function updateGoal(input: Record<string, unknown>) {
   }
 }
 
-export async function deleteGoal(goalId: string) {
+export async function deleteGoal(goalId: string): Promise<{ success: true } | GoalFailure> {
   try {
     const { userId, tenantId } = await getRequiredTenantContext();
     const existing = await getAdminDb()
@@ -238,7 +241,7 @@ export async function getGoalStats(_tenantId: string) {
   }
 }
 
-export async function createMeasurement(input: Record<string, unknown>) {
+export async function createMeasurement(input: Record<string, unknown>): Promise<GoalSuccess<unknown> | GoalFailure> {
   try {
     const { userId, tenantId } = await getRequiredTenantContext();
     const validated = createMeasurementSchema.parse({
@@ -304,7 +307,7 @@ export async function createMeasurement(input: Record<string, unknown>) {
   }
 }
 
-export async function deleteMeasurement(measurementId: string) {
+export async function deleteMeasurement(measurementId: string): Promise<{ success: true } | GoalFailure> {
   try {
     const { userId, tenantId } = await getRequiredTenantContext();
     const db = getAdminDb();

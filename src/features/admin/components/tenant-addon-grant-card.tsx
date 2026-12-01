@@ -14,7 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ADDON_PACKS, type AddonPackId } from "@/lib/billing-catalog";
-import { grantTenantAddonPack, revokeTenantAddonPack } from "@/server/actions/admin-billing.actions";
+import { grantTenantAddonPack } from "@/server/actions/admin-billing.actions";
 import { useToast } from "@/hooks/use-toast";
 import type { TenantPackEntitlement } from "@/server/queries/billing.queries";
 import { Loader2, Package } from "lucide-react";
@@ -57,7 +57,6 @@ export function TenantAddonGrantCard({
   const [packId, setPackId] = useState(ADDON_PACKS[0]?.id ?? "rams");
   const [trialMonths, setTrialMonths] = useState("3");
   const [granting, setGranting] = useState(false);
-  const [revokingPackId, setRevokingPackId] = useState<string | null>(null);
 
   async function onGrant() {
     setGranting(true);
@@ -76,21 +75,6 @@ export function TenantAddonGrantCard({
       description: result.trialEndsAt
         ? `Trial ends ${new Date(result.trialEndsAt).toLocaleDateString("en-GB")}. Stripe will charge automatically after that.`
         : "The pack is on the Stripe subscription and will be billed from now.",
-    });
-    router.refresh();
-  }
-
-  async function onRevoke(id: string) {
-    setRevokingPackId(id);
-    const result = await revokeTenantAddonPack({ tenantId, packId: id });
-    setRevokingPackId(null);
-    if (!result.success) {
-      toast({ variant: "destructive", title: "Could not remove pack", description: result.error });
-      return;
-    }
-    toast({
-      title: "Pack updated",
-      description: `Access ends ${new Date(result.endsAt).toLocaleDateString("en-GB")}.`,
     });
     router.refresh();
   }
@@ -127,25 +111,7 @@ export function TenantAddonGrantCard({
                     : null}
                 </p>
               </div>
-              <div className="flex items-center gap-2">
-                {statusBadge(row.status)}
-                {row.status !== "off" && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="bg-transparent"
-                    disabled={revokingPackId === row.packId}
-                    onClick={() => onRevoke(row.packId)}
-                  >
-                    {revokingPackId === row.packId ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      "Remove"
-                    )}
-                  </Button>
-                )}
-              </div>
+              {statusBadge(row.status)}
             </div>
           ))}
         </div>

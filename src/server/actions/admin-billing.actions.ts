@@ -84,19 +84,3 @@ export async function grantTenantAddonPack(input: {
     return { success: false as const, error: errorMessage(error, "Could not grant the add-on") };
   }
 }
-
-export async function revokeTenantAddonPack(input: { tenantId: string; packId: string }) {
-  try {
-    await requireOrgStaff();
-    const pack = getAddonPack(input.packId);
-    if (!pack) {
-      return { success: false as const, error: "Unknown add-on pack" };
-    }
-    return {
-      success: false as const,
-      error: `${pack.name} is included in the £29 subscription and is not removed.`,
-    };
-  } catch (error: unknown) {
-    return { success: false as const, error: errorMessage(error, "Could not revoke the add-on") };
-  }
-}

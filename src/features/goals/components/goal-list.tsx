@@ -55,19 +55,20 @@ export function GoalList({ goals }: GoalListProps) {
 
     setLoading(id);
     const result = await deleteGoal(id);
-    if (result.success) {
-      toast({
-        title: "🗑️ Mål slettet",
-        description: `"${title}" er permanent fjernet`,
-      });
-      router.refresh();
-    } else {
+    if (result.success === false) {
       toast({
         variant: "destructive",
         title: "Sletting feilet",
         description: result.error || "Kunne ikke slette mål",
       });
+      setLoading(null);
+      return;
     }
+    toast({
+      title: "🗑️ Mål slettet",
+      description: `"${title}" er permanent fjernet`,
+    });
+    router.refresh();
     setLoading(null);
   };
 
